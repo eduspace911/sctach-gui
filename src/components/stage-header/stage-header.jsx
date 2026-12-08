@@ -70,14 +70,14 @@ const StageHeaderComponent = function (props) {
     if (isFullScreen) {
         const stageDimensions = getStageDimensions(null, true);
         const stageButton = showBranding ? (
-            <div className={styles.embedVenagoLogo}>
+            <div className={styles.embedPuzzleCodeLogo}>
                 <a
                     href="https://venagoinnovations.com"
                     rel="noopener noreferrer"
                     target="_blank"
                 >
                     <img
-                        alt="Venago"
+                        alt="Puzzle Code"
                         src={openblockLogo}
                     />
                 </a>
@@ -104,7 +104,7 @@ const StageHeaderComponent = function (props) {
                     style={{width: stageDimensions.width}}
                 >
                     <Controls vm={vm} />
-                    {/* Venago: record video / screenshot / microphone, like PictoBlox's full screen. */}
+                    {/* Puzzle Code: record video / screenshot / microphone, like PictoBlox's full screen. */}
                     {showBranding ? null : <StageMediaControls vm={vm} />}
                     {stageButton}
                 </Box>

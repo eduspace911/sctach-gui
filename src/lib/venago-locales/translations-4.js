@@ -1,5 +1,5 @@
 /* eslint-disable max-len, quotes */
-// Venago: world language translations (part 4: Spanish, French, German, Portuguese, Italian, Turkish).
+// Puzzle Code: world language translations (part 4: Spanish, French, German, Portuguese, Italian, Turkish).
 // Order of `gui` and `blocks` must match GUI_KEYS / BLOCK_KEYS in ./index.js.
 export default {
     es: {

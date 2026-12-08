@@ -1,5 +1,5 @@
 /* eslint-disable max-len */
-// Venago: Indian language translations (part 3: Punjabi, Odia, Assamese, Urdu).
+// Puzzle Code: Indian language translations (part 3: Punjabi, Odia, Assamese, Urdu).
 // Order of `gui` and `blocks` must match GUI_KEYS / BLOCK_KEYS in ./index.js.
 export default {
     pa: {

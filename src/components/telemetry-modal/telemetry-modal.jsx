@@ -11,13 +11,13 @@ import styles from './telemetry-modal.css';
 const messages = defineMessages({
     label: {
         id: 'gui.telemetryOptIn.label',
-        defaultMessage: 'Report statistics to improve Venago',
-        description: 'Venago telemetry modal label - for accessibility'
+        defaultMessage: 'Report statistics to improve Puzzle Code',
+        description: 'Puzzle Code telemetry modal label - for accessibility'
     },
     bodyText1: {
-        defaultMessage: 'The Venago Team is always looking to better understand how Venago is used around the ' +
-            'world. To help support this effort, you can allow Venago to automatically send usage information to ' +
-            'the Venago Team.',
+        defaultMessage: 'The Puzzle Code Team is always looking to better understand how Puzzle Code is used around the ' +
+            'world. To help support this effort, you can allow Puzzle Code to automatically send usage information to ' +
+            'the Puzzle Code Team.',
         description: 'First paragraph of body text for telemetry opt-in modal',
         id: 'gui.telemetryOptIn.body1'
     },
@@ -30,11 +30,11 @@ const messages = defineMessages({
     },
     privacyPolicyLink: {
         defaultMessage: 'Privacy Policy',
-        description: 'Link to the Venago privacy policy',
+        description: 'Link to the Puzzle Code privacy policy',
         id: 'gui.telemetryOptIn.privacyPolicyLink'
     },
     optInText: {
-        defaultMessage: 'Share my usage data with the Venago Team',
+        defaultMessage: 'Share my usage data with the Puzzle Code Team',
         description: 'Text for telemetry modal opt-in button',
         id: 'gui.telemetryOptIn.optInText'
     },
@@ -44,7 +44,7 @@ const messages = defineMessages({
         id: 'gui.telemetryOptIn.optInTooltip'
     },
     optOutText: {
-        defaultMessage: 'Do not share my usage data with the Venago Team',
+        defaultMessage: 'Do not share my usage data with the Puzzle Code Team',
         description: 'Text for telemetry modal opt-in button',
         id: 'gui.telemetryOptIn.optOutText'
     },

@@ -42,7 +42,7 @@ class ConnectionModal extends React.Component {
         });
     }
     handleConnecting (peripheralId, peripheralName) {
-        // Venago: boards without realtime (Firmata) firmware always connect with the chosen baudrate.
+        // Puzzle Code: boards without realtime (Firmata) firmware always connect with the chosen baudrate.
         const device = this.props.deviceData.find(dev => dev.deviceId === this.props.deviceId);
         const supportsRealtime = !!(device && device.programMode && device.programMode.includes('realtime'));
         if (this.props.isRealtimeMode && supportsRealtime) {

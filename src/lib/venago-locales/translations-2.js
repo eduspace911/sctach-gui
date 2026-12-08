@@ -1,5 +1,5 @@
 /* eslint-disable max-len */
-// Venago: Indian language translations (part 2: Tamil, Gujarati, Kannada, Malayalam).
+// Puzzle Code: Indian language translations (part 2: Tamil, Gujarati, Kannada, Malayalam).
 // Order of `gui` and `blocks` must match GUI_KEYS / BLOCK_KEYS in ./index.js.
 export default {
     ta: {

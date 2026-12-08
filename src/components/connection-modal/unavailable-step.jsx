@@ -28,8 +28,8 @@ const UnavailableStep = props => (
                     </div>
                     <div className={styles.helpStepText}>
                         <FormattedMessage
-                            defaultMessage="Make sure you have Venago Link installed and running"
-                            description="Message for getting Venago Link installed"
+                            defaultMessage="Make sure you have Puzzle Code Link installed and running"
+                            description="Message for getting Puzzle Code Link installed"
                             id="gui.connection.unavailable.installscratchlink"
                         />
                     </div>

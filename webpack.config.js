@@ -152,26 +152,26 @@ module.exports = [
             new HtmlWebpackPlugin({
                 chunks: ['lib.min', 'gui'],
                 template: 'src/playground/index.ejs',
-                title: 'Venago',
+                title: 'Puzzle Code',
                 sentryConfig: process.env.SENTRY_CONFIG ? '"' + process.env.SENTRY_CONFIG + '"' : null
             }),
             new HtmlWebpackPlugin({
                 chunks: ['lib.min', 'blocksonly'],
                 template: 'src/playground/index.ejs',
                 filename: 'blocks-only.html',
-                title: 'Venago: Blocks Only Example'
+                title: 'Puzzle Code: Blocks Only Example'
             }),
             new HtmlWebpackPlugin({
                 chunks: ['lib.min', 'compatibilitytesting'],
                 template: 'src/playground/index.ejs',
                 filename: 'compatibility-testing.html',
-                title: 'Venago: Compatibility Testing'
+                title: 'Puzzle Code: Compatibility Testing'
             }),
             new HtmlWebpackPlugin({
                 chunks: ['lib.min', 'player'],
                 template: 'src/playground/index.ejs',
                 filename: 'player.html',
-                title: 'Venago: Player Example'
+                title: 'Puzzle Code: Player Example'
             }),
             new CopyWebpackPlugin([{
                 from: 'static',
@@ -180,6 +180,11 @@ module.exports = [
             new CopyWebpackPlugin([{
                 from: 'node_modules/openblock-blocks/media',
                 to: 'static/blocks-media'
+            }]),
+            // Puzzle Code Simulator: virtual components (LED, button, servo, Arduino board ...)
+            new CopyWebpackPlugin([{
+                from: 'node_modules/@wokwi/elements/dist/wokwi-elements.bundle.min.js',
+                to: 'static/simulator'
             }]),
             new CopyWebpackPlugin([{
                 from: 'extensions/**',

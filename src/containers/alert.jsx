@@ -32,7 +32,7 @@ class Alert extends React.Component {
         this.handleOnCloseAlert();
     }
     handleOnReconnect () {
-        // Venago: reconnect through the menu bar's Serial / Bluetooth dropdown.
+        // Puzzle Code: reconnect through the menu bar's Serial / Bluetooth dropdown.
         requestOpenConnectionMenu();
         this.handleOnCloseAlert();
     }

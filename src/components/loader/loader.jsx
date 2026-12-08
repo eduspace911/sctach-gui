@@ -4,8 +4,8 @@ import classNames from 'classnames';
 import styles from './loader.css';
 import PropTypes from 'prop-types';
 
-/* Venago: cat loader (replaces topBlock/middleBlock/bottomBlock animation) */
-const VenagoCatLoader = () => (
+/* Puzzle Code: cat loader (replaces topBlock/middleBlock/bottomBlock animation) */
+const PuzzleCodeCatLoader = () => (
     <svg
         viewBox="0 0 186 160"
         xmlns="http://www.w3.org/2000/svg"
@@ -213,7 +213,7 @@ class LoaderComponent extends React.Component {
             >
                 <div className={styles.container}>
                     <div className={styles.blockAnimation}>
-                        <VenagoCatLoader />
+                        <PuzzleCodeCatLoader />
                     </div>
                     <div className={styles.title}>
                         {mainMessages[this.props.messageId]}

@@ -2,12 +2,12 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import openblockLocales from 'openblock-l10n';
-import {venagoLocaleNames} from '../../lib/venago-locales';
+import {puzzleCodeLocaleNames} from '../../lib/venago-locales';
 
-// Venago: openblock-l10n languages, then the Indian languages.
+// Puzzle Code: openblock-l10n languages, then the Indian languages.
 const locales = Object.assign({}, openblockLocales);
-Object.keys(venagoLocaleNames).forEach(code => {
-    locales[code] = {name: venagoLocaleNames[code]};
+Object.keys(puzzleCodeLocaleNames).forEach(code => {
+    locales[code] = {name: puzzleCodeLocaleNames[code]};
 });
 import styles from './language-selector.css';
 

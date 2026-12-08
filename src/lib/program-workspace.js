@@ -1,5 +1,5 @@
 /**
- * Venago: generate the programming-mode (upload) code from every block the user has
+ * Puzzle Code: generate the programming-mode (upload) code from every block the user has
  * placed, not only from blocks snapped under the "when <board> begin" hat.
  *
  * The original generators (venago-blocks generators/arduino.js and python.js) skip any

@@ -1,0 +1,54 @@
+@import "../../css/units.css";
+@import "../../css/colors.css";
+
+/* Sits over the top of the palette column; the palette starts below it (SEARCH_TOP = 3rem). */
+.block-search {
+    position: absolute;
+    top: 1px;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+    background: $ui-white;
+    border-right: 1px solid $ui-black-transparent;
+    border-bottom: 1px solid $ui-black-transparent;
+    z-index: 1;
+}
+
+.input {
+    width: 100%;
+    height: 2.25rem;
+    padding: 0 2.25rem 0 0.6rem;
+    box-sizing: border-box;
+    border: 2px solid #333333;
+    border-radius: 0.35rem;
+    font-size: 1rem;
+    color: #333333;
+    background: $ui-white;
+    outline: none;
+}
+
+.input:focus {
+    border-color: #111111;
+}
+
+.clear {
+    position: absolute;
+    right: 0.95rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #E5484D;
+    color: $ui-white;
+    font-size: 0.8rem;
+    font-weight: bold;
+    line-height: 1.5rem;
+    cursor: pointer;
+}
+
+.clear:hover {
+    background: #C93439;
+}

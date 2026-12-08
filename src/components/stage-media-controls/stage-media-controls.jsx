@@ -1,5 +1,5 @@
 /**
- * Venago: PictoBlox-style tools in the full-screen stage header:
+ * Puzzle Code: PictoBlox-style tools in the full-screen stage header:
  *  - Record video of the stage (with the project's sounds, plus the microphone when it is on).
  *    Saves a .webm file when stopped (or when leaving full screen while recording).
  *  - Take a screenshot of the stage (saves a .png).
@@ -129,7 +129,7 @@ const formatTime = seconds => {
     return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
 };
 
-const safeName = title => (title || 'Venago Project').replace(/[\\/:*?"<>|]/g, '_').substring(0, 80);
+const safeName = title => (title || 'Puzzle Code Project').replace(/[\\/:*?"<>|]/g, '_').substring(0, 80);
 
 // e.g. "2026-11-19 16-05-42", so every recording / screenshot gets its own file.
 const timestamp = () => {

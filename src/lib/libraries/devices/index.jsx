@@ -43,6 +43,7 @@ import esp32IconURL from './esp32/esp32.png';
 import esp32ConnectionIconURLL from './esp32/esp32-illustration.svg';
 import esp32ConnectionSmallIconURL from './esp32/esp32-small.svg';
 
+import venagoEduspaceV1IconURL from './venagoEduspaceV1/venagoEduspaceV1.svg';
 import esp32S3IconURL from './esp32S3/esp32S3.png';
 import esp32S3ConnectionIconURLL from './esp32S3/esp32S3-illustration.svg';
 import esp32S3ConnectionSmallIconURL from './esp32S3/esp32S3-small.svg';
@@ -104,6 +105,41 @@ const deviceData = [
         programMode: ['realtime'],
         programLanguage: ['block'],
         tags: ['realtime']
+    },
+    {
+        // Puzzle Code's own board (ESP32-S3-WROOM-1). Uses the ESP32-S3 pins until its pin map is added.
+        name: 'Puzzle Code-EduSpace Version 1',
+        deviceId: 'venagoEduspaceV1',
+        manufactor: 'Puzzle Code',
+        type: DeviceType.arduino,
+        iconURL: venagoEduspaceV1IconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="Puzzle Code's own learning board with an ESP32-S3, motor ports and sensor ports."
+                description="Description for the Puzzle Code-EduSpace Version 1 device"
+                id="gui.device.venagoEduspaceV1.description"
+            />
+        ),
+        featured: true,
+        disabled: false,
+        bluetoothRequired: false,
+        serialportRequired: true,
+        defaultBaudRate: '115200',
+        internetConnectionRequired: false,
+        launchPeripheralConnectionFlow: true,
+        useAutoScan: false,
+        connectionIconURL: esp32S3ConnectionIconURLL,
+        connectionSmallIconURL: esp32S3ConnectionSmallIconURL,
+        connectingMessage: (
+            <FormattedMessage
+                defaultMessage="Connecting"
+                description="Message to help people connect to their device."
+                id="gui.device.connectingMessage"
+            />
+        ),
+        programMode: ['upload'],
+        programLanguage: ['block', 'c', 'cpp'],
+        tags: ['arduino']
     },
     {
         name: 'Arduino Uno',

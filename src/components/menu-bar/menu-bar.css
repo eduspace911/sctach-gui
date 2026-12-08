@@ -83,7 +83,7 @@
     vertical-align: middle;
 }
 
-.venago-wordmark {
+.puzzle-code-wordmark {
     font-family: 'Caveat', 'Comic Sans MS', cursive;
     font-weight: 700;
     font-size: 2.4rem;
@@ -337,7 +337,7 @@
 }
 
 
-/* === Venago navbar — minimal mode (logo left, 4 essentials right) === */
+/* === Puzzle Code navbar — minimal mode (logo left, 4 essentials right) === */
 /* Hide File, Edit, Wiki, Tutorials, Camera, Firmware, Community (the language globe stays visible) */
 .menu-bar-item:has(.file-icon),
 .menu-bar-item:has(.edit-icon),
@@ -375,7 +375,7 @@
     min-width: 10rem !important;
 }
 
-/* === Push Venago left, all other main-menu items to right === */
+/* === Push Puzzle Code left, all other main-menu items to right === */
 .main-menu {
     justify-content: space-between !important;
 }
@@ -391,7 +391,7 @@
     padding: 0 0.85rem !important;
 }
 
-/* === Layout: Venago + More on LEFT, everything else hugged RIGHT === */
+/* === Layout: Puzzle Code + More on LEFT, everything else hugged RIGHT === */
 [class*="menu-bar_menu-bar"] > [class*="main-menu"] {
     flex-grow: 1 !important;
     justify-content: flex-start !important;
@@ -409,7 +409,7 @@
     justify-content: flex-end !important;
 }
 
-/* Spacing for right-bunched items (skip Venago + More which sit on the left) */
+/* Spacing for right-bunched items (skip Puzzle Code + More which sit on the left) */
 [class*="main-menu"] > div:nth-of-type(n+3),
 [class*="file-menu"] > div,
 [class*="tail-menu"] > div {
@@ -525,7 +525,7 @@
     cursor: pointer !important;
 }
 
-/* Venago: language globe (left of Program Mode), PictoBlox style. */
+/* Puzzle Code: language globe (left of Program Mode), PictoBlox style. */
 .menu-bar-item.language-menu {
     display: inline-flex !important;
     align-items: center;

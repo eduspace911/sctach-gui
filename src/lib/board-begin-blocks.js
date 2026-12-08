@@ -29,7 +29,7 @@ const relabel = (message, genericWord) => {
 const patchBlockDefinitions = ScratchBlocks => {
     Object.keys(BEGIN_BLOCKS).forEach(type => {
         const definition = ScratchBlocks.Blocks[type];
-        if (!definition || definition.venagoBoardNamePatched) return;
+        if (!definition || definition.puzzleCodeBoardNamePatched) return;
         const [key, genericWord] = BEGIN_BLOCKS[type];
         const originalInit = definition.init;
         definition.init = function () {
@@ -41,7 +41,7 @@ const patchBlockDefinitions = ScratchBlocks => {
                 ScratchBlocks.Msg[key] = message;
             }
         };
-        definition.venagoBoardNamePatched = true;
+        definition.puzzleCodeBoardNamePatched = true;
     });
 };
 

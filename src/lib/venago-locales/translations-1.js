@@ -1,7 +1,7 @@
 /* eslint-disable max-len */
-// Venago: Indian language translations (part 1: Hindi, Bengali, Marathi, Telugu).
+// Puzzle Code: Indian language translations (part 1: Hindi, Bengali, Marathi, Telugu).
 // Order of `gui` and `blocks` must match GUI_KEYS / BLOCK_KEYS in ./index.js.
-// Translated by Venago; native speakers are welcome to improve them.
+// Translated by Puzzle Code; native speakers are welcome to improve them.
 export default {
     hi: {
         name: 'हिन्दी',

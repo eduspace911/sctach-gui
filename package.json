@@ -27,9 +27,11 @@
   },
   "dependencies": {
     "@ramonak/react-progress-bar": "^3.1.0",
+    "@wokwi/elements": "^1.9.2",
     "ansi-to-react": "^6.0.8",
     "arraybuffer-loader": "^1.0.6",
     "autoprefixer": "^9.0.1",
+    "avr8js": "^0.21.1",
     "base64-loader": "1.0.0",
     "bowser": "1.9.4",
     "classnames": "2.2.6",

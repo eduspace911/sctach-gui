@@ -1,5 +1,5 @@
 /**
- * Venago: save the project to a file on this computer (the editor has no project server).
+ * Puzzle Code: save the project to a file on this computer (the editor has no project server).
  *
  *  - "Save now": the first time, asks where to save (Chrome / Edge "Save as" dialog);
  *    after that it saves straight back into the same file, like a desktop app.
@@ -17,7 +17,7 @@
 import downloadBlob from './download-blob';
 
 const FILE_TYPES = [{
-    description: 'Venago project',
+    description: 'Puzzle Code project',
     accept: {'application/x.scratch.sb3': ['.ob', '.sb3']}
 }];
 

@@ -116,7 +116,7 @@ import uploadFirmwareIcon from './icon--upload-firmware.svg';
 import saveSvgAsPng from 'openblock-save-svg-as-png';
 import {showAlertWithTimeout} from '../../reducers/alerts';
 
-/* === Venago inline SVG icons (Lucide-style, MIT) === */
+/* === Puzzle Code inline SVG icons (Lucide-style, MIT) === */
 const IconChip = ({size = 18, color = '#ffffff'}) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -160,13 +160,13 @@ const IconChevronDown = ({size = 12, color = '#ffffff'}) => (
         <polyline points="6 9 12 15 18 9" />
     </svg>
 );
-const venagoIconPropTypes = {size: PropTypes.number, color: PropTypes.string};
-IconChip.propTypes = venagoIconPropTypes;
-IconUnplug.propTypes = venagoIconPropTypes;
-IconPlug.propTypes = venagoIconPropTypes;
-IconCloudSave.propTypes = venagoIconPropTypes;
-IconMoreHoriz.propTypes = venagoIconPropTypes;
-IconChevronDown.propTypes = venagoIconPropTypes;
+const puzzleCodeIconPropTypes = {size: PropTypes.number, color: PropTypes.string};
+IconChip.propTypes = puzzleCodeIconPropTypes;
+IconUnplug.propTypes = puzzleCodeIconPropTypes;
+IconPlug.propTypes = puzzleCodeIconPropTypes;
+IconCloudSave.propTypes = puzzleCodeIconPropTypes;
+IconMoreHoriz.propTypes = puzzleCodeIconPropTypes;
+IconChevronDown.propTypes = puzzleCodeIconPropTypes;
 
 const ariaMessages = defineMessages({
     language: {
@@ -297,7 +297,7 @@ class MenuBar extends React.Component {
         };
     }
     handleMoreClick (e) {
-        // Venago: the menu items live inside this button. Ignore the mouse-up of a click on
+        // Puzzle Code: the menu items live inside this button. Ignore the mouse-up of a click on
         // an item, otherwise the menu closes before the item's click runs.
         if (e && e.target && e.target.closest && e.target.closest(`.${styles.menuBarMenu}`)) return;
         this.setState({moreMenuOpen: !this.state.moreMenuOpen});
@@ -370,7 +370,7 @@ class MenuBar extends React.Component {
             this.props.onClickSave();
             return;
         }
-        // Venago: no project server here, so save to a file on this computer.
+        // Puzzle Code: no project server here, so save to a file on this computer.
         this.saveToComputer(false);
     }
     handleClickSaveAsCopy () {
@@ -382,7 +382,7 @@ class MenuBar extends React.Component {
         this.saveToComputer(true);
     }
     saveToComputer (asCopy) {
-        const title = (this.props.projectTitle || 'Venago Project').replace(/[\\/:*?"<>|]/g, '_');
+        const title = (this.props.projectTitle || 'Puzzle Code Project').replace(/[\\/:*?"<>|]/g, '_');
         saveProjectToComputer({vm: this.props.vm, filename: `${title.substring(0, 100)}.ob`, asCopy})
             .then(savedName => {
                 if (savedName) this.props.onShowSaveSuccess();
@@ -445,7 +445,7 @@ class MenuBar extends React.Component {
         window.open('https://community.venagoinnovations.com');
     }
     handleClickOpenWiki () {
-        // Venago: wiki.venagoinnovations.com does not exist (the domain does not resolve).
+        // Puzzle Code: wiki.venagoinnovations.com does not exist (the domain does not resolve).
         window.open('https://venagoinnovations.com', '_blank');
     }
     restoreOptionMessage (deletedItem) {
@@ -478,7 +478,7 @@ class MenuBar extends React.Component {
         }
     }
     handleConnectionMouseUp () {
-        // Venago: PictoBlox-style dropdown (Serial / Bluetooth port lists, or a
+        // Puzzle Code: PictoBlox-style dropdown (Serial / Bluetooth port lists, or a
         // "select a board" message) instead of the connection window.
         this.setState(state => ({connectionMenuOpen: !state.connectionMenuOpen}));
     }
@@ -661,9 +661,9 @@ class MenuBar extends React.Component {
                 <div className={styles.mainMenu}>
                     <div className={classNames(styles.menuBarItem)} style={{marginRight: 'auto', alignItems: 'center'}}>
                         <span
-                            className={classNames(styles.venagoWordmark)}
+                            className={classNames(styles.puzzleCodeWordmark)}
                             style={{cursor: 'default'}}
-                        >Venago</span>
+                        >Puzzle Code</span>
                     </div>
                     {(this.props.canManageFiles) && (
                         <div
@@ -962,7 +962,7 @@ class MenuBar extends React.Component {
                         />}
                     </div>
                     <Divider className={classNames(styles.divider)} />
-                    {/* Venago: PictoBlox-style language menu (globe), left of Program Mode. */}
+                    {/* Puzzle Code: PictoBlox-style language menu (globe), left of Program Mode. */}
                     {(this.props.canChangeLanguage) && (<div
                         className={classNames(styles.menuBarItem, styles.hoverable, styles.languageMenu)}
                         title={this.props.intl.formatMessage(ariaMessages.language)}
@@ -1277,7 +1277,7 @@ const mapStateToProps = (state, ownProps) => {
         editMenuOpen: editMenuOpen(state),
         isUpdating: getIsUpdating(loadingState),
         isRealtimeMode: state.scratchGui.programMode.isRealtimeMode,
-        // Venago: only boards with realtime (Firmata) firmware can upload it.
+        // Puzzle Code: only boards with realtime (Firmata) firmware can upload it.
         isRealtimeSupported: (() => {
             const deviceId = state.scratchGui.device.deviceId;
             const dev = (state.scratchGui.deviceData.deviceData || []).find(item => item.deviceId === deviceId);

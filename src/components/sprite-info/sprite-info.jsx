@@ -37,7 +37,8 @@ class SpriteInfo extends React.Component {
             this.props.disabled !== nextProps.disabled ||
             this.props.name !== nextProps.name ||
             this.props.stageSize !== nextProps.stageSize ||
-            this.props.visible !== nextProps.visible ||
+            this.props.visible !== nextProps.visible ||  
+            
             // Only update these if rounded value has changed
             Math.round(this.props.direction) !== Math.round(nextProps.direction) ||
             Math.round(this.props.size) !== Math.round(nextProps.size) ||

@@ -9,7 +9,7 @@ import localesReducer, {initLocale, localesInitialState} from '../reducers/local
 import {setPlayer, setFullScreen} from '../reducers/mode.js';
 
 import locales from 'openblock-l10n';
-import {venagoLocaleNames} from './venago-locales';
+import {puzzleCodeLocaleNames} from './venago-locales';
 import {getSavedLocale} from './saved-locale';
 import {detectLocale} from './detect-locale';
 
@@ -33,8 +33,8 @@ const AppStateHOC = function (WrappedComponent, localesOnly) {
             let enhancer;
 
             let initializedLocales = localesInitialState;
-            const supportedLocales = Object.keys(locales).concat(Object.keys(venagoLocaleNames));
-            // Venago: a language chosen earlier wins over the browser language (URL ?locale= still wins).
+            const supportedLocales = Object.keys(locales).concat(Object.keys(puzzleCodeLocaleNames));
+            // Puzzle Code: a language chosen earlier wins over the browser language (URL ?locale= still wins).
             const savedLocale = getSavedLocale(supportedLocales);
             const detectedLocale = detectLocale(supportedLocales);
             const urlHasLocale = /[?&](locale|lang)=/.test(window.location.search);

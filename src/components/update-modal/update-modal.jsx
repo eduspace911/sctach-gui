@@ -168,7 +168,7 @@ const UpdateModalComponent = props => {
                         </div>
                         <div className={styles.updateInfo}>
                             <FormattedMessage
-                                defaultMessage="Venago is already the latest version."
+                                defaultMessage="Puzzle Code is already the latest version."
                                 description="Prompt for already latest"
                                 id="gui.updateModel.alreadyLatestTips"
                             />

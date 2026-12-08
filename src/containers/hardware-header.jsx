@@ -14,49 +14,22 @@ import {openUploadProgress} from '../reducers/modals';
 import {showAlertWithTimeout} from '../reducers/alerts';
 
 import HardwareHeaderComponent from '../components/hardware-header/hardware-header.jsx';
-
-const prepareArduinoSerialOutput = code => {
-    const digitalWritePattern = /digitalWrite\s*\(\s*([^,]+?)\s*,\s*(HIGH|LOW)\s*\)\s*;/gi;
-    const hasDigitalWrite = digitalWritePattern.test(code);
-    digitalWritePattern.lastIndex = 0;
-    if (!hasDigitalWrite) {
-        return {
-            code: code,
-            baudrate: null
-        };
-    }
-
-    const serialBeginMatch = code.match(/\bSerial\.begin\s*\(\s*(\d+)\s*\)/i);
-    const baudrate = serialBeginMatch ? parseInt(serialBeginMatch[1], 10) : 57600;
-    let preparedCode = code.replace(digitalWritePattern, (statement, pin, level) => (
-        `${statement}\n` +
-        `Serial.print("PIN ");\n` +
-        `Serial.print(${pin.trim()});\n` +
-        `Serial.println(" -> LED ${level.toUpperCase() === 'HIGH' ? 'ON' : 'OFF'}");`
-    ));
-
-    if (!serialBeginMatch) {
-        preparedCode = preparedCode.replace(
-            /(void\s+setup\s*\(\s*\)\s*\{)/,
-            `$1\n  Serial.begin(${baudrate});`
-        );
-    }
-
-    return {
-        code: preparedCode,
-        baudrate: baudrate
-    };
-};
+import Simulator from '../components/simulator/simulator.jsx';
+import {serialBaudrate} from '../lib/arduino-readable-code';
 
 class HardwareHeader extends React.Component {
     constructor (props) {
         super(props);
         this.state = {
-            compiling: false
+            compiling: false,
+            simulating: false,
+            simulatedCode: ''
         };
         bindAll(this, [
             'handleCompile',
-            'handleUpload'
+            'handleUpload',
+            'handleSimulate',
+            'handleCloseSimulator'
         ]);
     }
 
@@ -87,9 +60,11 @@ class HardwareHeader extends React.Component {
             if (!blocklyBlockCanvas || blocklyBlockCanvas.childNodes.length === 0) {
                 this.props.onWorkspaceIsEmpty();
             } else {
-                const upload = this.props.deviceType === 'arduino' ?
-                    prepareArduinoSerialOutput(this.props.codeEditorValue) :
-                    {code: this.props.codeEditorValue, baudrate: null};
+                // The code panel's program is uploaded as it is; the terminal opens at its baud rate.
+                const upload = {
+                    code: this.props.codeEditorValue,
+                    baudrate: this.props.deviceType === 'arduino' ? serialBaudrate(this.props.codeEditorValue) : null
+                };
                 this.props.vm.emit('PERIPHERAL_UPLOAD_STARTED', {
                     baudrate: upload.baudrate
                 });
@@ -101,18 +76,45 @@ class HardwareHeader extends React.Component {
         }
     }
 
+    // Puzzle Code Simulator: run the program on a virtual Arduino Uno, no board needed.
+    handleSimulate () {
+        const blocklyBlockCanvas = document.querySelector('.blocklyWorkspace .blocklyBlockCanvas');
+        if (!blocklyBlockCanvas || blocklyBlockCanvas.childNodes.length === 0 || !this.props.codeEditorValue) {
+            this.props.onWorkspaceIsEmpty();
+            return;
+        }
+        this.setState({simulating: true, simulatedCode: this.props.codeEditorValue});
+    }
+
+    handleCloseSimulator () {
+        this.setState({simulating: false});
+    }
+
     render () {
         const {
             ...props
         } = this.props;
         return (
-            <HardwareHeaderComponent
-                canCompile={this.props.deviceType === 'arduino'}
-                compiling={this.state.compiling}
-                onCompile={this.handleCompile}
-                onUpload={this.handleUpload}
-                {...props}
-            />
+            <React.Fragment>
+                <HardwareHeaderComponent
+                    canCompile={this.props.deviceType === 'arduino'}
+                    canSimulate={this.props.deviceType === 'arduino'}
+                    compiling={this.state.compiling}
+                    onCompile={this.handleCompile}
+                    onSimulate={this.handleSimulate}
+                    onUpload={this.handleUpload}
+                    {...props}
+                />
+                {this.state.simulating ? (
+                    <Simulator
+                        code={this.state.simulatedCode}
+                        deviceId={this.props.deviceId}
+                        deviceName={this.props.deviceName}
+                        deviceType={this.props.deviceType}
+                        onClose={this.handleCloseSimulator}
+                    />
+                ) : null}
+            </React.Fragment>
         );
     }
 }
@@ -120,6 +122,7 @@ class HardwareHeader extends React.Component {
 HardwareHeader.propTypes = {
     codeEditorValue: PropTypes.string,
     deviceId: PropTypes.string,
+    deviceName: PropTypes.string,
     deviceType: PropTypes.string,
     onCompilationError: PropTypes.func.isRequired,
     onNoPeripheralIsConnected: PropTypes.func.isRequired,
@@ -133,6 +136,7 @@ HardwareHeader.propTypes = {
 const mapStateToProps = state => ({
     codeEditorValue: state.scratchGui.code.codeEditorValue,
     deviceId: state.scratchGui.device.deviceId,
+    deviceName: state.scratchGui.device.deviceName,
     deviceType: state.scratchGui.device.deviceType,
     peripheralName: state.scratchGui.connectionModal.peripheralName
 });

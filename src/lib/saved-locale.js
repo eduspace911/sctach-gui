@@ -1,5 +1,5 @@
 /**
- * Venago: remember the language chosen in the language menu across page reloads.
+ * Puzzle Code: remember the language chosen in the language menu across page reloads.
  * Browser storage can be unavailable (private mode, blocked site data), so every
  * access is wrapped in try/catch and the editor works without it.
  */

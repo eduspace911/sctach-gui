@@ -410,9 +410,15 @@ const control = function (isInitialSetup, isStage, targetId, isRealtimeMode) {
         <block type="control_if_else"/>
         <block id="wait_until" type="control_wait_until"/>
         <block id="repeat_until" type="control_repeat_until"/>
+        <block type="control_count">
+            <field name="VARIABLE">i</field>
+            <value name="FROM"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+            <value name="TO"><shadow type="math_number"><field name="NUM">4</field></shadow></value>
+            <value name="STEP"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+        </block>
         ${blockSeparator}
+        <block type="control_stop"/>
         ${isRealtimeMode ? `
-            <block type="control_stop"/>
             ${blockSeparator}
             ${isStage ? `
                 <block type="control_create_clone_of">
@@ -692,6 +698,14 @@ const operators = function (isInitialSetup) {
                 </shadow>
             </value>
         </block>
+        <block type="math_to_fixed">
+            <value name="NUM">
+                <shadow type="math_number">
+                    <field name="NUM">3.14159</field>
+                </shadow>
+            </value>
+            <field name="DECIMALS">2</field>
+        </block>
         ${categorySeparator}
     </category>
     `;
@@ -702,8 +716,8 @@ const variables = function () {
     <category
         name="%{BKY_CATEGORY_VARIABLES}"
         id="variables"
-        colour="#88C9C9"
-        secondaryColour="#65A8A8"
+        colour="#8B0000"
+        secondaryColour="#5C0000"
         custom="VARIABLE">
     </category>
     `;
@@ -714,8 +728,8 @@ const myBlocks = function () {
     <category
         name="%{BKY_CATEGORY_MYBLOCKS}"
         id="myBlocks"
-        colour="#2D7A82"
-        secondaryColour="#1F5B61"
+        colour="#8B0000"
+        secondaryColour="#5C0000"
         custom="PROCEDURE">
     </category>
     `;

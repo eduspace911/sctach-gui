@@ -1,5 +1,5 @@
 /**
- * Venago: shared Undo / Redo for the blocks workspace, used by the Undo / Redo buttons
+ * Puzzle Code: shared Undo / Redo for the blocks workspace, used by the Undo / Redo buttons
  * beside the green flag (Stage mode) and the Upload button (programming mode).
  *
  * The blocks workspace (containers/blocks.jsx) registers itself here; the buttons call
@@ -52,13 +52,13 @@ const setUndoWorkspace = newWorkspace => {
     workspace = newWorkspace;
     changeListener = null;
     if (workspace) {
-        if (!workspace.venagoUndoFilterInstalled) {
+        if (!workspace.puzzleCodeUndoFilterInstalled) {
             const fireChangeListener = workspace.fireChangeListener.bind(workspace);
             workspace.fireChangeListener = event => {
                 if (event && NOT_UNDOABLE_EVENTS.includes(event.type)) event.recordUndo = false;
                 return fireChangeListener(event);
             };
-            workspace.venagoUndoFilterInstalled = true;
+            workspace.puzzleCodeUndoFilterInstalled = true;
             const keep = event => !NOT_UNDOABLE_EVENTS.includes(event.type);
             if (workspace.undoStack_) workspace.undoStack_ = workspace.undoStack_.filter(keep);
             if (workspace.redoStack_) workspace.redoStack_ = workspace.redoStack_.filter(keep);
@@ -66,13 +66,13 @@ const setUndoWorkspace = newWorkspace => {
         changeListener = () => notifySoon();
         workspace.addChangeListener(changeListener);
         // Switching sprites / loading a project clears the undo history.
-        if (!workspace.venagoClearUndoWrapped) {
+        if (!workspace.puzzleCodeClearUndoWrapped) {
             const clearUndo = workspace.clearUndo.bind(workspace);
             workspace.clearUndo = () => {
                 clearUndo();
                 notifySoon();
             };
-            workspace.venagoClearUndoWrapped = true;
+            workspace.puzzleCodeClearUndoWrapped = true;
         }
     }
     notifySoon();

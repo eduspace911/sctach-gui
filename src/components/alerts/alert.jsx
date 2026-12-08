@@ -59,7 +59,7 @@ const AlertComponent = ({
                     extensionMessage
                 ) : (
                     <FormattedMessage
-                        defaultMessage="Venago lost connection to {extensionName}."
+                        defaultMessage="Puzzle Code lost connection to {extensionName}."
                         description="Message indicating that an extension peripheral has been disconnected"
                         id="gui.alerts.lostPeripheralConnection"
                         values={{

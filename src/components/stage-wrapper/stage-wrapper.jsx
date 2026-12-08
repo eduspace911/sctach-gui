@@ -11,7 +11,7 @@ import Loader from '../loader/loader.jsx';
 
 import styles from './stage-wrapper.css';
 
-/* === Venago: first-load "Hi!" speech bubble over the cat === */
+/* === Puzzle Code: first-load "Hi!" speech bubble over the cat === */
 class HiBubble extends React.Component {
     constructor (props) {
         super(props);

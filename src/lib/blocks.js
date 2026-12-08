@@ -353,5 +353,54 @@ export default function (vm) {
         return true;
     };
 
+    // Puzzle Code (like PictoBlox): round () to [2] decimals
+    ScratchBlocks.Blocks.math_to_fixed = {
+        init: function () {
+            this.jsonInit({
+                message0: 'round %1 to %2 decimals',
+                args0: [
+                    {type: 'input_value', name: 'NUM'},
+                    {
+                        type: 'field_dropdown',
+                        name: 'DECIMALS',
+                        options: [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]
+                    }
+                ],
+                category: ScratchBlocks.Categories.operators,
+                extensions: ['colours_operators', 'output_number']
+            });
+        }
+    };
+
+    // Puzzle Code (like PictoBlox): count [i] from (1) to (4) in steps of (1)
+    ScratchBlocks.Blocks.control_count = {
+        init: function () {
+            this.jsonInit({
+                type: 'control_count',
+                message0: 'count %1 from %2 to %3 in steps of %4',
+                message1: '%1',
+                message2: '%1',
+                lastDummyAlign2: 'RIGHT',
+                args0: [
+                    {type: 'field_variable', name: 'VARIABLE'},
+                    {type: 'input_value', name: 'FROM'},
+                    {type: 'input_value', name: 'TO'},
+                    {type: 'input_value', name: 'STEP'}
+                ],
+                args1: [{type: 'input_statement', name: 'SUBSTACK'}],
+                args2: [{
+                    type: 'field_image',
+                    src: `${ScratchBlocks.mainWorkspace.options.pathToMedia}repeat.svg`,
+                    width: 24,
+                    height: 24,
+                    alt: '*',
+                    flip_rtl: true
+                }],
+                category: ScratchBlocks.Categories.control,
+                extensions: ['colours_control', 'shape_statement']
+            });
+        }
+    };
+
     return ScratchBlocks;
 }

@@ -1,5 +1,5 @@
 /**
- * Venago: Indian and other world languages for the editor (in addition to the languages
+ * Puzzle Code: Indian and other world languages for the editor (in addition to the languages
  * shipped by openblock-l10n: English, Russian, Simplified and Traditional Chinese). Each language translates the most visible parts of the editor:
  * tabs, menu bar, hamburger menu, connection menu, sprite pane, libraries, block
  * categories and the common blocks. Anything else falls back to English.
@@ -108,7 +108,7 @@ const BLOCK_ALIASES = {
 const LANGUAGES = Object.assign({}, part1, part2, part3, part4, part5);
 
 /** react-intl plural / date data for the added languages. */
-const venagoLocaleData = [].concat(
+const puzzleCodeLocaleData = [].concat(
     hiLocaleData, bnLocaleData, mrLocaleData, teLocaleData, taLocaleData, guLocaleData,
     knLocaleData, mlLocaleData, paLocaleData, orLocaleData, asLocaleData, urLocaleData,
     esLocaleData, frLocaleData, deLocaleData, ptLocaleData, itLocaleData, trLocaleData,
@@ -116,13 +116,13 @@ const venagoLocaleData = [].concat(
 );
 
 /** {code: native name} for the language menu, in a fixed order. */
-const venagoLocaleNames = {};
+const puzzleCodeLocaleNames = {};
 Object.keys(LANGUAGES).forEach(code => {
-    venagoLocaleNames[code] = LANGUAGES[code].name;
+    puzzleCodeLocaleNames[code] = LANGUAGES[code].name;
 });
 
-const VENAGO_RTL = Object.keys(LANGUAGES).filter(code => LANGUAGES[code].rtl);
-const isVenagoRtl = locale => VENAGO_RTL.includes(locale);
+const PUZZLECODE_RTL = Object.keys(LANGUAGES).filter(code => LANGUAGES[code].rtl);
+const isPuzzleCodeRtl = locale => PUZZLECODE_RTL.includes(locale);
 
 const placeholders = text => (String(text).match(/%\d+|\{\w+\}/g) || []).sort()
     .join(',');
@@ -184,7 +184,7 @@ const registerBlocksLocales = ScratchBlocks => {
     const locales = ScratchBlocks.ScratchMsgs.locales;
     const english = locales.en || {};
     Object.keys(LANGUAGES).forEach(code => {
-        if (locales[code] && locales[code].venagoTranslated) return;
+        if (locales[code] && locales[code].puzzleCodeTranslated) return;
         const messages = Object.assign({}, english);
         BLOCK_KEYS.forEach((key, i) => {
             if (LANGUAGES[code].blocks[i]) messages[key] = LANGUAGES[code].blocks[i];
@@ -193,7 +193,7 @@ const registerBlocksLocales = ScratchBlocks => {
             const index = BLOCK_KEYS.indexOf(BLOCK_ALIASES[alias]);
             if (index !== -1 && LANGUAGES[code].blocks[index]) messages[alias] = LANGUAGES[code].blocks[index];
         });
-        Object.defineProperty(messages, 'venagoTranslated', {value: true});
+        Object.defineProperty(messages, 'puzzleCodeTranslated', {value: true});
         locales[code] = messages;
     });
     return ScratchBlocks;
@@ -202,9 +202,9 @@ const registerBlocksLocales = ScratchBlocks => {
 export {
     GUI_KEYS,
     BLOCK_KEYS,
-    venagoLocaleData,
-    venagoLocaleNames,
-    isVenagoRtl,
+    puzzleCodeLocaleData,
+    puzzleCodeLocaleNames,
+    isPuzzleCodeRtl,
     checkTranslations,
     buildEditorMessages,
     registerBlocksLocales

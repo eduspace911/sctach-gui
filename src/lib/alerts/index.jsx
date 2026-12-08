@@ -18,7 +18,7 @@ const AlertLevels = {
 
 const alerts = [
     {
-        // Venago: shown after "Save now" / "Save as a copy" write the project file.
+        // Puzzle Code: shown after "Save now" / "Save as a copy" write the project file.
         alertId: 'localSaveSuccess',
         alertType: AlertTypes.STANDARD,
         clearList: ['localSaveSuccess', 'localSaveError'],

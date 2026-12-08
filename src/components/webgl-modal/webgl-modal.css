@@ -70,6 +70,7 @@
 }
 
 .faq-link {
+    
     color: $motion-primary;
     text-decoration: none;
 }

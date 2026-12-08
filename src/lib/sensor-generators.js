@@ -1,5 +1,5 @@
 /**
- * Code generators for the shared Venago "Sensors" blocks
+ * Code generators for the shared Puzzle Code "Sensors" blocks
  * (block definitions: venago-vm/src/devices/common/sensor-blocks.js).
  *
  * These are registered at runtime instead of in venago-blocks/generators/,
@@ -11,22 +11,30 @@
  */
 
 const ADC_DEFINES = [
-    '#ifndef VENAGO_ADC_MAX',
+    '#ifndef PUZZLECODE_ADC_MAX',
     '#if defined(ESP32)',
-    '#define VENAGO_ADC_MAX 4095.0',
-    '#define VENAGO_ADC_VREF 3.3',
+    '#define PUZZLECODE_ADC_MAX 4095.0',
+    '#define PUZZLECODE_ADC_VREF 3.3',
     '#elif defined(ESP8266) || defined(ARDUINO_ARCH_RP2040) || defined(ARDUINO_ARCH_K210) || defined(K210)',
-    '#define VENAGO_ADC_MAX 1023.0',
-    '#define VENAGO_ADC_VREF 3.3',
+    '#define PUZZLECODE_ADC_MAX 1023.0',
+    '#define PUZZLECODE_ADC_VREF 3.3',
     '#else',
-    '#define VENAGO_ADC_MAX 1023.0',
-    '#define VENAGO_ADC_VREF 5.0',
+    '#define PUZZLECODE_ADC_MAX 1023.0',
+    '#define PUZZLECODE_ADC_VREF 5.0',
     '#endif',
     '#endif'
 ].join('\n');
 
+// Distance in cm, or 999 when no echo comes back (nothing in range, or check the wiring).
+// The HC-SR04 needs about 60 ms between measurements; a ping sent sooner is ignored.
 const ULTRASONIC_FUNCTION = [
-    'float venagoUltrasonicCm(int trigPin, int echoPin) {',
+    '// Distance in cm from an HC-SR04 ultrasonic sensor (999 = out of range / no echo).',
+    'float puzzleCodeUltrasonicCm(int trigPin, int echoPin) {',
+    '  static unsigned long lastPing = 0;',
+    '  while (millis() - lastPing < 60) {',
+    '    // wait: the sensor needs 60 ms between measurements',
+    '  }',
+    '  lastPing = millis();',
     '  pinMode(trigPin, OUTPUT);',
     '  pinMode(echoPin, INPUT);',
     '  digitalWrite(trigPin, LOW);',
@@ -35,15 +43,15 @@ const ULTRASONIC_FUNCTION = [
     '  delayMicroseconds(10);',
     '  digitalWrite(trigPin, LOW);',
     '  unsigned long duration = pulseIn(echoPin, HIGH, 30000UL);',
-    '  if (duration == 0) return -1.0;',
-    '  return duration / 58.0;',
+    '  if (duration == 0) return 999.0;',
+    '  return duration * 0.0343 / 2;',
     '}'
 ].join('\n');
 
 // Self-contained DHT11/DHT22 reader (no external library needed).
 // Uses loop counting rather than micros(), so it is safe with interrupts disabled.
 const DHT_FUNCTION = [
-    'static uint32_t venagoDhtExpect(uint8_t pin, int level) {',
+    'static uint32_t puzzleCodeDhtExpect(uint8_t pin, int level) {',
     '  uint32_t count = 0;',
     '  while (digitalRead(pin) == level) {',
     '    if (++count >= 100000UL) return 0;',
@@ -51,7 +59,7 @@ const DHT_FUNCTION = [
     '  return count;',
     '}',
     '',
-    'float venagoReadDHT(uint8_t pin, uint8_t model, uint8_t humidity) {',
+    'float puzzleCodeReadDHT(uint8_t pin, uint8_t model, uint8_t humidity) {',
     '  static uint8_t lastPin = 255;',
     '  static uint8_t lastModel = 0;',
     '  static unsigned long lastTime = 0;',
@@ -72,10 +80,10 @@ const DHT_FUNCTION = [
     '  noInterrupts();',
     '  pinMode(pin, INPUT_PULLUP);',
     '  delayMicroseconds(55);',
-    '  if (venagoDhtExpect(pin, LOW) == 0 || venagoDhtExpect(pin, HIGH) == 0) ok = false;',
+    '  if (puzzleCodeDhtExpect(pin, LOW) == 0 || puzzleCodeDhtExpect(pin, HIGH) == 0) ok = false;',
     '  for (int i = 0; ok && i < 80; i += 2) {',
-    '    cycles[i] = venagoDhtExpect(pin, LOW);',
-    '    cycles[i + 1] = venagoDhtExpect(pin, HIGH);',
+    '    cycles[i] = puzzleCodeDhtExpect(pin, LOW);',
+    '    cycles[i + 1] = puzzleCodeDhtExpect(pin, HIGH);',
     '  }',
     '  interrupts();',
     '  lastPin = pin;',
@@ -106,13 +114,13 @@ const DHT_FUNCTION = [
 ].join('\n');
 
 const LM35_FUNCTION = [
-    'float venagoLm35Celsius(int pin) {',
-    '  return analogRead(pin) * (VENAGO_ADC_VREF / VENAGO_ADC_MAX) * 100.0;',
+    'float puzzleCodeLm35Celsius(int pin) {',
+    '  return analogRead(pin) * (PUZZLECODE_ADC_VREF / PUZZLECODE_ADC_MAX) * 100.0;',
     '}'
 ].join('\n');
 
 const PY_ULTRASONIC_FUNCTION = [
-    'def venago_ultrasonic_cm(trig, echo):',
+    'def puzzlecode_ultrasonic_cm(trig, echo):',
     '    trig.write_digital(0)',
     '    utime.sleep_us(2)',
     '    trig.write_digital(1)',
@@ -135,34 +143,36 @@ const registerArduino = Arduino => {
     const pinOf = (block, name, fallback) => block.getFieldValue(name) || fallback;
 
     Arduino.arduino_sensor_ultrasonicDistance = block => {
-        Arduino.definitions_.venago_ultrasonic = ULTRASONIC_FUNCTION;
+        Arduino.definitions_.puzzlecode_ultrasonic = ULTRASONIC_FUNCTION;
         const trig = pinOf(block, 'TRIG', '9');
         const echo = pinOf(block, 'ECHO', '8');
-        return [`venagoUltrasonicCm(${trig}, ${echo})`, atomic];
+        return [`puzzleCodeUltrasonicCm(${trig}, ${echo})`, atomic];
     };
 
     Arduino.arduino_sensor_dhtReading = block => {
-        Arduino.definitions_.venago_dht = DHT_FUNCTION;
+        Arduino.definitions_.puzzlecode_dht = DHT_FUNCTION;
         const pin = pinOf(block, 'PIN', '2');
         const model = pinOf(block, 'MODEL', '11') === '22' ? 22 : 11;
         const humidity = pinOf(block, 'READING', 'temperature') === 'humidity' ? 1 : 0;
-        return [`venagoReadDHT(${pin}, ${model}, ${humidity})`, atomic];
+        return [`puzzleCodeReadDHT(${pin}, ${model}, ${humidity})`, atomic];
     };
 
     Arduino.arduino_sensor_digitalSensor = block => {
         const pin = pinOf(block, 'PIN', '2');
-        const level = DIGITAL_ACTIVE_LOW.includes(block.getFieldValue('SENSOR')) ? 'LOW' : 'HIGH';
-        return [`(digitalRead(${pin}) == ${level})`, atomic];
+        const sensor = block.getFieldValue('SENSOR');
+        const level = DIGITAL_ACTIVE_LOW.includes(sensor) ? 'LOW' : 'HIGH';
+        // The sensor name in the comment lets the simulator place the right part.
+        return [`(digitalRead(${pin}) == ${level} /* sensor: ${sensor} */)`, atomic];
     };
 
     Arduino.arduino_sensor_analogSensor = block => {
         const pin = pinOf(block, 'PIN', 'A0');
         if (block.getFieldValue('SENSOR') === 'lm35') {
-            Arduino.definitions_.venago_adc = ADC_DEFINES;
-            Arduino.definitions_.venago_lm35 = LM35_FUNCTION;
-            return [`venagoLm35Celsius(${pin})`, atomic];
+            Arduino.definitions_.puzzlecode_adc = ADC_DEFINES;
+            Arduino.definitions_.puzzlecode_lm35 = LM35_FUNCTION;
+            return [`puzzleCodeLm35Celsius(${pin})`, atomic];
         }
-        return [`analogRead(${pin})`, atomic];
+        return [`(analogRead(${pin}) /* sensor: ${block.getFieldValue('SENSOR')} */)`, atomic];
     };
 };
 
@@ -178,8 +188,8 @@ const registerPython = Python => {
         useMicrobit();
         Python.imports_.machine = 'import machine';
         Python.imports_.utime = 'import utime';
-        Python.libraries_.venago_ultrasonic = PY_ULTRASONIC_FUNCTION;
-        return [`venago_ultrasonic_cm(${pinName(block, 'TRIG')}, ${pinName(block, 'ECHO')})`, atomic];
+        Python.libraries_.puzzlecode_ultrasonic = PY_ULTRASONIC_FUNCTION;
+        return [`puzzlecode_ultrasonic_cm(${pinName(block, 'TRIG')}, ${pinName(block, 'ECHO')})`, atomic];
     };
 
     Python.microbit_sensor_digitalSensor = block => {

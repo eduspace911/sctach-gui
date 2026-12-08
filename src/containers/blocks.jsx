@@ -23,8 +23,14 @@ import defineDynamicBlock from '../lib/define-dynamic-block';
 import {getGeneratorNameFromDeviceType} from '../lib/code-generator';
 import registerSensorGenerators from '../lib/sensor-generators';
 import registerBoardExtraGenerators from '../lib/board-extra-generators';
+import registerActuatorGenerators from '../lib/actuator-generators';
+import registerDisplayGenerators from '../lib/display-generators';
+import registerDabbleGenerators from '../lib/dabble-generators';
+import registerPictobloxExtraGenerators from '../lib/pictoblox-extra-generators';
+import BlockSearch from '../components/block-search/block-search.jsx';
 import setBoardBeginName from '../lib/board-begin-blocks';
 import generateProgramCode from '../lib/program-workspace';
+import makeReadableArduinoCode from '../lib/arduino-readable-code';
 import {setUndoWorkspace} from '../lib/workspace-undo';
 import {registerBlocksLocales} from '../lib/venago-locales';
 import {requestOpenConnectionMenu} from '../lib/connection-menu-events';
@@ -39,12 +45,15 @@ import {updateMetrics} from '../reducers/workspace-metrics';
 import {setCodeEditorValue} from '../reducers/code';
 import {setDeviceId, setDeviceName, setDeviceType} from '../reducers/device';
 import {setSupportSwitchMode} from '../reducers/program-mode';
-import {setBaudrate} from '../reducers/hardware-console';
+import {setBaudrate} from '../reducers/hardware-console'; 
 
 import {
+
     activateTab,
     SOUNDS_TAB_INDEX
-} from '../reducers/editor-tab';
+} 
+
+ from '../reducers/editor-tab';
 
 const addFunctionListener = (object, property, callback) => {
     const oldFn = object[property];
@@ -55,15 +64,87 @@ const addFunctionListener = (object, property, callback) => {
     };
 };
 
+/* ---- Puzzle Code: PictoBlox-style block search ---- */
+// Height of the search box over the palette column; the palette starts below it.
+
+const SEARCH_TOP = 48;
+const SEARCH_CATEGORY_ID = 'puzzleCodeSearch';
+const SEARCH_ICON = `data:image/svg+xml;base64,${btoa(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">' +
+    '<circle cx="17" cy="17" r="10" fill="none" stroke="#4C97FF" stroke-width="5"/>' +
+    '<path d="M25 25l9 9" stroke="#4C97FF" stroke-width="6" stroke-linecap="round"/></svg>'
+
+)}`;  
+
+/** 
+ * 
+ * The "Search" category, first in the category menu (like PictoBlox).
+ * @param {string} content labels shown under its heading in the palette 
+ *
+ * @returns {string} category XML 
+ * 
+ */ 
+
+const searchCategoryXML = content => `<category name="Search" id="${SEARCH_CATEGORY_ID}" ` +
+    `colour="#4C97FF" secondaryColour="#3373CC" iconURI="${SEARCH_ICON}">${content}</category>`;
+
+/**
+ * Put the Search category first in a toolbox, unless it is already there.
+ * @param {string} xml toolbox XML
+ * @returns {string} toolbox XML
+ */
+const withSearchCategory = xml => {
+    if (typeof xml !== 'string' || xml.indexOf(`id="${SEARCH_CATEGORY_ID}"`) !== -1) return xml;
+    return xml.replace(/^(\s*<xml[^>]*>)/, `$1${searchCategoryXML(
+        '<label text="Type in the box above to find a block"></label>')}`);
+};
+
+/**
+ * Make room for the search box: the palette (flyout) of the main workspace starts
+ * SEARCH_TOP pixels lower and is that much shorter.
+ * @param {object} ScratchBlocks blocks instance
+ */
+const placePaletteBelowSearch = ScratchBlocks => {
+    const proto = ScratchBlocks.VerticalFlyout && ScratchBlocks.VerticalFlyout.prototype;
+    if (!proto || proto.puzzleCodeBelowSearch) return;
+    const original = proto.position;
+    proto.position = function () {   
+
+        original.call(this);
+
+        if (!this.parentToolbox_ || !this.isVisible()) return;
+        const metrics = this.targetWorkspace_.getMetrics();
+        if (!metrics) return;
+        const x = this.toolboxPosition_ === ScratchBlocks.TOOLBOX_AT_RIGHT ?
+            metrics.viewWidth : this.parentToolbox_.getWidth() - this.width_;
+        this.height_ = Math.max(0, metrics.viewHeight - SEARCH_TOP);
+        this.setBackgroundPath_(this.width_, this.height_);
+        this.svgGroup_.setAttribute('height', this.height_);
+        ScratchBlocks.utils.setCssTransform(this.svgGroup_, `translate(${x}px,${SEARCH_TOP}px)`);
+        if (this.scrollbar_) {
+
+            this.scrollbar_.setOrigin(x, SEARCH_TOP);
+            this.scrollbar_.resize();
+
+        } 
+
+    };
+    proto.puzzleCodeBelowSearch = true;
+};
+
 const DroppableBlocks = DropAreaHOC([
     DragConstants.BACKPACK_CODE
 ])(BlocksComponent);
 
 class Blocks extends React.Component {
     constructor (props) {
+
         super(props);
         this.ScratchBlocks = registerBlocksLocales(
-            registerBoardExtraGenerators(registerSensorGenerators(VMScratchBlocks(props.vm))));
+            registerPictobloxExtraGenerators(registerDabbleGenerators(registerDisplayGenerators(
+                registerActuatorGenerators(registerBoardExtraGenerators(
+                    registerSensorGenerators(VMScratchBlocks(props.vm))))))));
+
         bindAll(this, [
             'attachVM',
             'detachVM',
@@ -94,25 +175,35 @@ class Blocks extends React.Component {
             'onVisualReport',
             'onActivateColorPicker',
             'onWorkspaceUpdate',
+            'handleBlockSearch',
+            'measureSearchBox',
+            'setSearchInput',
+            'handleCategoryMenuClick',
             'onWorkspaceMetricsChange',
             'setBlocks',
             'setLocale',
             'workspaceToCode'
         ]);
+
         this.ScratchBlocks.prompt = this.handlePromptStart;
         this.ScratchBlocks.statusButtonCallback = this.handleConnectionModalStart;
         this.ScratchBlocks.recordSoundCallback = this.handleOpenSoundRecorder;
         this.ScratchBlocks.alert = message => {
             this.props.onShowMessageBox(MessageBoxType.alert, message);
         };
-
-        this.state = {
-            prompt: null
+          
+        this.state = { 
+            prompt: null,
+            blockSearch: '',
+            searchBox: {left: 60, width: 250}
         };
+        this.searchIndex = null;
+        placePaletteBelowSearch(this.ScratchBlocks);
         this.onTargetsUpdate = debounce(this.onTargetsUpdate, 100);
         this.toolboxUpdateQueue = [];
     }
     componentDidMount () {
+
         this.ScratchBlocks.FieldColourSlider.activateEyedropper_ = this.onActivateColorPicker;
         this.ScratchBlocks.Procedures.externalProcedureDefCallback = this.props.onActivateCustomProcedures;
         this.ScratchBlocks.ScratchMsgs.setLocale(this.props.locale);
@@ -120,10 +211,20 @@ class Blocks extends React.Component {
         const workspaceConfig = defaultsDeep({},
             Blocks.defaultOptions,
             this.props.options,
-            {rtl: this.props.isRtl, toolbox: this.props.toolboxXML}
-        );
+            {rtl: this.props.isRtl, toolbox: withSearchCategory(this.props.toolboxXML)}
+        );   
+
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
-        // Venago: Undo / Redo buttons beside the green flag and the Upload button.
+        // Puzzle Code: every palette gets the "Search" category first.
+        const updateWorkspaceToolbox = this.workspace.updateToolbox.bind(this.workspace);
+        this.workspace.updateToolbox = tree => {
+            updateWorkspaceToolbox(withSearchCategory(tree));
+            setTimeout(this.measureSearchBox, 0);
+        };
+        window.addEventListener('resize', this.measureSearchBox);
+        this.blocks.addEventListener('click', this.handleCategoryMenuClick, true);
+        setTimeout(this.measureSearchBox, 0);
+        // Puzzle Code: Undo / Redo buttons beside the green flag and the Upload button.
         setUndoWorkspace(this.workspace);
 
         // Register buttons under new callback keys for creating variables,
@@ -178,6 +279,8 @@ class Blocks extends React.Component {
     shouldComponentUpdate (nextProps, nextState) {
         return (
             this.state.prompt !== nextState.prompt ||
+            this.state.blockSearch !== nextState.blockSearch ||
+            this.state.searchBox !== nextState.searchBox ||
             this.props.isVisible !== nextProps.isVisible ||
             this._renderedToolboxXML !== nextProps.toolboxXML ||
             this.props.extensionLibraryVisible !== nextProps.extensionLibraryVisible ||
@@ -190,6 +293,7 @@ class Blocks extends React.Component {
         );
     }
     componentDidUpdate (prevProps) {
+        if (this.props.isVisible && !prevProps.isVisible) setTimeout(this.measureSearchBox, 0);
         // If any modals are open, call hideChaff to close z-indexed field editors
         if (this.props.anyModalVisible && !prevProps.anyModalVisible) {
             this.ScratchBlocks.hideChaff();
@@ -239,6 +343,8 @@ class Blocks extends React.Component {
         }
     }
     componentWillUnmount () {
+        window.removeEventListener('resize', this.measureSearchBox);
+        if (this.blocks) this.blocks.removeEventListener('click', this.handleCategoryMenuClick, true);
         this.detachVM();
         setUndoWorkspace(null);
         this.workspace.dispose();
@@ -282,6 +388,18 @@ class Blocks extends React.Component {
 
         this.props.onToolboxWillUpdate();
 
+        if (this.state.blockSearch.trim()) {
+            // Searching: keep showing the search results.
+            this._renderedToolboxXML = this.props.toolboxXML;
+            this.workspace.updateToolbox(this.searchToolboxXML(this.state.blockSearch));
+            this.workspace.toolboxRefreshEnabled_ = true;
+            const pending = this.toolboxUpdateQueue;
+            this.toolboxUpdateQueue = [];
+            pending.forEach(fn => fn());
+            return;
+        }
+        this.searchIndex = null;
+
         const categoryId = this.workspace.toolbox_.getSelectedCategoryId();
         const offset = this.workspace.toolbox_.getCategoryScrollOffset();
         this.workspace.updateToolbox(this.props.toolboxXML);
@@ -303,6 +421,146 @@ class Blocks extends React.Component {
         const queue = this.toolboxUpdateQueue;
         this.toolboxUpdateQueue = [];
         queue.forEach(fn => fn());
+    }
+
+    /**
+     * Every block of the full palette with its words (block text + category name),
+     * read from the palette (flyout) while it shows all categories.
+     * @returns {Array<{words: string, xml: string}>} blocks in palette order
+     */
+    buildSearchIndex () {
+        const Xml = this.ScratchBlocks.Xml;
+        const categoryOf = {};
+        this.searchCategories = [];
+        try {
+            const dom = new DOMParser().parseFromString(this.props.toolboxXML, 'text/xml');
+            Array.prototype.forEach.call(dom.getElementsByTagName('category'), category => {
+                // Same look as the real category: name, colours, icon (not its dynamic content).
+                const attributes = Array.prototype.filter.call(category.attributes, a => a.name !== 'custom')
+                    .map(a => `${a.name}="${String(a.value).replace(/&/g, '&amp;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/</g, '&lt;')}"`)
+                    .join(' ');
+                const index = this.searchCategories.length;
+                this.searchCategories.push({name: category.getAttribute('name') || '', attributes});
+                Array.prototype.forEach.call(category.getElementsByTagName('block'), block => {
+                    const type = block.getAttribute('type');
+                    if (type && !(type in categoryOf)) categoryOf[type] = index;
+                });
+            });
+        } catch (e) {
+            // Category names are only a help for searching.
+        }
+        const flyout = this.workspace.getFlyout();
+        if (!flyout) return [];
+        return flyout.getWorkspace().getTopBlocks(true)
+            .map(block => {
+                let text = '';
+                try {
+                    text = block.toString();
+                } catch (e) {
+                    text = block.type;
+                }
+                const category = block.type in categoryOf ? categoryOf[block.type] : -1;
+                const categoryName = category >= 0 ? this.searchCategories[category].name : '';
+                const words = `${text} ${categoryName} ${block.type.replace(/_/g, ' ')}`;
+                return {words: words.toLowerCase(), category, xml: Xml.domToText(Xml.blockToDom(block, true))};
+            });
+    }
+
+    /**
+     * Palette with only the blocks that match the text, each under its own category
+     * (same name, colour and icon as in the full palette).
+     * @param {string} text what the user typed
+     * @returns {string} toolbox XML
+     */
+    searchToolboxXML (text) {
+        if (!this.searchIndex) this.searchIndex = this.buildSearchIndex();
+        const words = text.trim().toLowerCase()
+            .split(/\s+/);
+        const hits = this.searchIndex.filter(entry => words.every(word => entry.words.includes(word)));
+        if (!hits.length) {
+            const escaped = text.trim().replace(/[<>&"]/g, '');
+            return `<xml style="display: none">${searchCategoryXML(
+                `<label text="No blocks found for &quot;${escaped}&quot;. Try another word."></label>`)}</xml>`;
+        }
+        const groups = [];
+        hits.forEach(entry => {
+            let group = groups.find(g => g.category === entry.category);
+            if (!group) {
+                group = {category: entry.category, xml: []};
+                groups.push(group);
+            }
+            group.xml.push(entry.xml);
+        });
+        groups.sort((a, b) => a.category - b.category);
+        const categories = groups.map(group => {
+            const info = (this.searchCategories || [])[group.category];
+            const attributes = info ? info.attributes : 'name="Search" colour="#4C97FF" secondaryColour="#3373CC"';
+            return `<category ${attributes}>${group.xml.join('')}</category>`;
+        });
+        const found = `<label text="Found ${hits.length} block${hits.length === 1 ? '' : 's'}"></label>`;
+        return `<xml style="display: none">${searchCategoryXML(found)}${categories.join('')}</xml>`;
+    }
+
+    /** Put the search box exactly over the palette column. */
+    measureSearchBox () {
+        if (!this.blocks) return;
+        const flyout = this.blocks.querySelector('.blocklyFlyout');
+        if (!flyout) return;
+        const outer = this.blocks.getBoundingClientRect();
+        const rect = flyout.getBoundingClientRect();
+        if (!rect.width) return;
+        const box = {left: Math.round(rect.left - outer.left), width: Math.round(rect.width)};
+        const old = this.state.searchBox;
+        if (old.left !== box.left || old.width !== box.width) this.setState({searchBox: box});
+    }
+
+    setSearchInput (element) {
+        this.searchInput = element;
+    }
+
+    /**
+     * Clicking "Search" in the category menu puts the cursor in the search box.
+     * @param {MouseEvent} event click
+     */
+    handleCategoryMenuClick (event) {
+        const item = event.target && event.target.closest && event.target.closest('.scratchCategoryMenuItem');
+        if (!item) return;
+        const label = item.querySelector('.scratchCategoryMenuItemLabel');
+        if (label && label.textContent.trim() === 'Search' && this.searchInput) {
+            setTimeout(() => this.searchInput.focus(), 0);
+        }
+    }
+
+    /** Show the first search result: scroll the palette to its top. */
+    scrollPaletteToTop () {
+        try {
+            const flyout = this.workspace.getFlyout();
+            if (flyout && flyout.scrollToStart) flyout.scrollToStart();
+            else if (this.workspace.toolbox_) this.workspace.toolbox_.setFlyoutScrollPos(0);
+        } catch (e) {
+            // Only a convenience.
+        }
+    }
+
+    handleBlockSearch (text) {
+        const wasSearching = !!this.state.blockSearch.trim();
+        if (!wasSearching && text.trim()) {
+            // The palette still shows every block: read them now.
+            this.searchIndex = this.buildSearchIndex();
+        }
+        this.setState({blockSearch: text}, () => {
+            if (!this.workspace) return;
+            if (text.trim()) {
+                this.workspace.updateToolbox(this.searchToolboxXML(text));
+                this.scrollPaletteToTop();
+            } else if (wasSearching) {
+                this.workspace.updateToolbox(this.props.toolboxXML);
+                this._renderedToolboxXML = this.props.toolboxXML;
+                this.searchIndex = null;
+            }
+        });
     }
 
     withToolboxUpdates (fn) {
@@ -493,7 +751,7 @@ class Blocks extends React.Component {
             const dev = this.props.deviceData.find(ext => ext.deviceId === deviceId);
             this.props.onDeviceSelected(dev.deviceId, dev.name, dev.type);
             this.ScratchBlocks.Device.setDevice(dev.deviceId, dev.type);
-            // Venago: "when Arduino begin" -> "when <board name> begin".
+            // Puzzle Code: "when Arduino begin" -> "when <board name> begin".
             setBoardBeginName(this.ScratchBlocks, dev.name, this.workspace);
             if (dev.defaultBaudRate) {
                 this.props.onSetBaudrate(dev.defaultBaudRate);
@@ -501,7 +759,7 @@ class Blocks extends React.Component {
 
             const supportUploadMode = dev.programMode.includes('upload');
 
-            // Venago: every board can switch between Stage (realtime) and programming (upload)
+            // Puzzle Code: every board can switch between Stage (realtime) and programming (upload)
             // mode, like the Arduino Uno / Nano / Mega. The mode is not forced when a board is
             // loaded: selecting a board from the library starts it in Stage mode (see
             // device-library.jsx), and opening a project keeps the mode saved in the project.
@@ -647,7 +905,7 @@ class Blocks extends React.Component {
         this.setState(p);
     }
     handleConnectionModalStart () {
-        // Venago: the menu bar's Serial / Bluetooth dropdown replaces the connection window.
+        // Puzzle Code: the menu bar's Serial / Bluetooth dropdown replaces the connection window.
         requestOpenConnectionMenu();
     }
     handleStatusButtonUpdate () {
@@ -660,8 +918,10 @@ class Blocks extends React.Component {
             // Device extensions can swap the ScratchBlocks object, so (re)register lazily.
             registerSensorGenerators(this.ScratchBlocks);
             registerBoardExtraGenerators(this.ScratchBlocks);
-            // Venago: include loose stacks and Stage-mode stacks, not only the begin hat's stack.
+            // Puzzle Code: include loose stacks and Stage-mode stacks, not only the begin hat's stack.
             code = generateProgramCode(this.ScratchBlocks, generatorName, this.workspace, this.props.deviceType);
+            // Clean Arduino IDE-style code that shows its readings in the terminal (it is what gets uploaded).
+            if (generatorName === 'Arduino') code = makeReadableArduinoCode(code);
         } catch (e) {
             code = e.message;
         }
@@ -755,6 +1015,15 @@ class Blocks extends React.Component {
         /* eslint-enable no-unused-vars */
         return (
             <React.Fragment>
+                {isVisible ? (
+                    <BlockSearch
+                        inputRef={this.setSearchInput}
+                        left={this.state.searchBox.left}
+                        value={this.state.blockSearch}
+                        width={this.state.searchBox.width}
+                        onChange={this.handleBlockSearch}
+                    />
+                ) : null}
                 <DroppableBlocks
                     componentRef={this.setBlocks}
                     onDrop={this.handleDrop}
@@ -892,7 +1161,11 @@ Blocks.defaultOptions = {
         insertionMarker: '#48B0B0',
         insertionMarkerOpacity: 0.3,
         fieldShadow: 'rgba(45, 138, 138, 0.12)',
-        dragShadowOpacity: 0.6
+        dragShadowOpacity: 0.6,
+        // Variables, lists and My Blocks in dark red, so they are easy to see.
+        data: {primary: '#8B0000', secondary: '#A31515', tertiary: '#5C0000'},
+        data_lists: {primary: '#8B0000', secondary: '#A31515', tertiary: '#5C0000'}, // eslint-disable-line camelcase
+        more: {primary: '#8B0000', secondary: '#A31515', tertiary: '#5C0000'}
     },
     comments: true,
     collapse: false,

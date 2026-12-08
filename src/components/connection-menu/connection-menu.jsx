@@ -1,9 +1,9 @@
 /**
- * Venago: PictoBlox-style connection dropdown for the menu bar's "Unconnected" button.
+ * Puzzle Code: PictoBlox-style connection dropdown for the menu bar's "Unconnected" button.
  *
  *  - No board selected: a board picture, a message and a "Select board" button.
  *  - Board selected, not connected: "Serial (USB)" and "Bluetooth" sections that list the
- *    serial ports on this computer (live, from Venago Link). Click a port to connect.
+ *    serial ports on this computer (live, from Puzzle Code Link). Click a port to connect.
  *    Bluetooth lists paired Bluetooth serial ports (HC-05 / HC-06, ESP32 Classic
  *    Bluetooth), which Windows shows as COM ports after pairing.
  *  - Connected: the port name and a "Disconnect" button.
@@ -296,7 +296,7 @@ class ConnectionMenu extends React.Component {
             return (
                 <div className={styles.error}>
                     <FormattedMessage
-                        defaultMessage="Venago Link is not running. Start Venago Link on this computer, then click Refresh."
+                        defaultMessage="Puzzle Code Link is not running. Start Puzzle Code Link on this computer, then click Refresh."
                         description="Connection menu error when the link is not running"
                         id="gui.venago.connection.linkUnavailable"
                     />

@@ -1,5 +1,5 @@
 /* eslint-disable max-len, quotes */
-// Venago: world language translations (part 5: Japanese, Korean, Arabic, Indonesian, Malay, Vietnamese, Thai).
+// Puzzle Code: world language translations (part 5: Japanese, Korean, Arabic, Indonesian, Malay, Vietnamese, Thai).
 // Order of `gui` and `blocks` must match GUI_KEYS / BLOCK_KEYS in ./index.js.
 export default {
     ja: {

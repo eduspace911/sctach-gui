@@ -65,6 +65,42 @@ const MAX_CONSOLE_LENGTH = 32768;
 // eslint-disable-next-line no-control-regex
 const ANSI_ESCAPE_SEQUENCE = /\x1B\[[0-?]*[ -/]*[@-~]/g;
 
+// Board start-up noise that is not the program's output: ESP boot ROM messages, MicroPython
+// banner and prompt, and lines garbled by a baud rate mismatch while the board resets.
+const BOOT_NOISE = [
+    /^ets [A-Z][a-z]{2} /,
+    /^rst:0x/,
+    /^(configsip|clk_drv|mode:|load:0x|entry 0x|ho \d+ tail|chksum|csum|wdt reset|Brownout)/,
+    /^ESP-ROM:/,
+    /^Build:[A-Z][a-z]{2} /,
+    /^SPIWP:/,
+    /^MicroPython v/,
+    /^Type "help\(\)"/,
+    /^>>>\s*$/,
+    /^\.\.\.\s*$/
+];
+
+// eslint-disable-next-line no-control-regex
+const GARBLED = /[�\x00-\x08\x0B\x0C\x0E-\x1F]/;
+
+const isProgramOutput = line => {
+    const text = line.trim();
+    if (!text || GARBLED.test(text)) return false;
+    return !BOOT_NOISE.some(re => re.test(text));
+};
+
+// Only the lines that say what went wrong, not the whole compiler/uploader log.
+const errorSummary = message => {
+    const lines = String(message || '').replace(ANSI_ESCAPE_SEQUENCE, '')
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+    const errors = lines.filter(line =>
+        /\berror\b|not found|denied|timed? ?out|failed|can't open|cannot/i.test(line));
+    return (errors.length ? errors : lines.slice(-3)).slice(0, 6)
+        .join('\r\n');
+};
+
 const getTimestamp = () => {
     const now = new Date();
     const hours = String(now.getHours()).padStart(2, '0');
@@ -105,10 +141,8 @@ class HardwareConsole extends React.Component {
         this._recivceBuffer = new Uint8Array(0);
         this._serialLineBuffer = '';
         this._uploadOutput = '';
-        this._uploadPort = null;
         this._uploadInProgress = false;
         this._compileSucceeded = false;
-        this._uploadStarted = false;
     }
 
     componentDidMount () {
@@ -149,14 +183,15 @@ class HardwareConsole extends React.Component {
             return;
         }
 
+        // Bytes that arrive while the board is being programmed are bootloader traffic.
+        if (this._uploadInProgress) return;
+
         const text = new TextDecoder('utf-8').decode(data);
-        const lines = `${this._serialLineBuffer}${text}`.split(/\r?\n/);
+        const lines = `${this._serialLineBuffer}${text}`.split(/\r?\n|\r/);
         this._serialLineBuffer = lines.pop();
         lines.forEach(line => {
-            if (line) {
-                this.appendTimestampedMessage(line, false);
-            } else {
-                this.appendConsoleData(new TextEncoder().encode('\r\n'), false);
+            if (isProgramOutput(line)) {
+                this.appendTimestampedMessage(line.trim(), false);
             }
         });
     }
@@ -200,23 +235,8 @@ class HardwareConsole extends React.Component {
                 this.appendTimestampedMessage('Compilation successful.');
             }
 
-            const portMatch = uploadOutput.match(/\b(COM\d+)\b/i);
-            if (portMatch) {
-                this._uploadPort = portMatch[1].toUpperCase();
-            }
-            if (this._compileSucceeded && !this._uploadStarted &&
-                (/avrdude/i.test(uploadOutput) ||
-                    (portMatch && /flash program starting/i.test(uploadOutput)))) {
-                const device = this.props.deviceData.find(item => item.deviceId === this.props.deviceId);
-                const deviceName = device ? device.name : 'Arduino';
-                const port = this._uploadPort && !deviceName.includes(this._uploadPort) ?
-                    ` (${this._uploadPort})` : '';
-                this._uploadStarted = true;
-                this.appendTimestampedMessage(`Uploading program to ${deviceName}${port}...`);
-            }
-            return;
         }
-        this.appendConsoleData(new TextEncoder().encode(output), true);
+        // The compiler/uploader log itself is not shown: only the status lines and the board's output.
     }
 
     appendConsoleMessage (message) {
@@ -243,9 +263,7 @@ class HardwareConsole extends React.Component {
         this.handleClickClean();
         this._uploadInProgress = true;
         this._uploadOutput = '';
-        this._uploadPort = null;
         this._compileSucceeded = false;
-        this._uploadStarted = false;
         if (data && data.baudrate) {
             this.props.vm.setPeripheralBaudrate(this.props.deviceId, data.baudrate);
             this.props.onSetBaudrate(String(data.baudrate));
@@ -265,7 +283,7 @@ class HardwareConsole extends React.Component {
 
     handleCompileError (data) {
         this.appendTimestampedMessage('Compilation failed.');
-        this.appendConsoleMessage(`${data.message}\r\n`);
+        this.appendConsoleMessage(`${errorSummary(data && data.message)}\r\n`);
     }
 
     handleUploadSuccess (aborted) {
@@ -274,18 +292,6 @@ class HardwareConsole extends React.Component {
                 this._compileSucceeded = true;
                 this.appendTimestampedMessage('Compilation successful.');
             }
-            if (!this._uploadStarted) {
-                const portMatch = this._uploadOutput.match(/\b(COM\d+)\b/i);
-                if (portMatch) {
-                    this._uploadPort = portMatch[1].toUpperCase();
-                }
-                const device = this.props.deviceData.find(item => item.deviceId === this.props.deviceId);
-                const deviceName = device ? device.name : 'Arduino';
-                const port = this._uploadPort && !deviceName.includes(this._uploadPort) ?
-                    ` (${this._uploadPort})` : '';
-                this._uploadStarted = true;
-                this.appendTimestampedMessage(`Uploading program to ${deviceName}${port}...`);
-            }
             this.appendTimestampedMessage('Upload successful.');
         }
         this._uploadInProgress = false;
@@ -293,8 +299,8 @@ class HardwareConsole extends React.Component {
 
     handleUploadError (data) {
         this._uploadInProgress = false;
-        this.appendTimestampedMessage('Upload failed.');
-        this.appendConsoleMessage(`${data.message}\r\n`);
+        this.appendTimestampedMessage(this._compileSucceeded ? 'Upload failed.' : 'Compilation failed.');
+        this.appendConsoleMessage(`${errorSummary(data && data.message)}\r\n`);
     }
 
     handleClickClean () {

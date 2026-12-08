@@ -32,7 +32,7 @@ const WebGlModal = ({intl, ...props}) => (
                 <p>
                     { /* eslint-disable max-len */ }
                     <FormattedMessage
-                        defaultMessage="Unfortunately it looks like your browser or computer {webGlLink}. This technology is needed for Venago to run."
+                        defaultMessage="Unfortunately it looks like your browser or computer {webGlLink}. This technology is needed for Puzzle Code to run."
                         description="WebGL missing message"
                         id="gui.webglModal.description"
                         values={{
@@ -69,7 +69,7 @@ const WebGlModal = ({intl, ...props}) => (
                 <div className={styles.faqLinkText}>
                     <FormattedMessage
                         defaultMessage="To learn more, go to the {previewFaqLink}."
-                        description="Venago FAQ description"
+                        description="Puzzle Code FAQ description"
                         id="gui.webglModal.previewfaq"
                         values={{
                             previewFaqLink: (
@@ -79,7 +79,7 @@ const WebGlModal = ({intl, ...props}) => (
                                 >
                                     <FormattedMessage
                                         defaultMessage="FAQ"
-                                        description="link to Venago FAQ page"
+                                        description="link to Puzzle Code FAQ page"
                                         id="gui.webglModal.previewfaqlinktext"
                                     />
                                 </a>

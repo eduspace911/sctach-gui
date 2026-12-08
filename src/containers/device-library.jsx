@@ -74,7 +74,7 @@ class DeviceLibrary extends React.PureComponent {
             if (this.props.vm.extensionManager.isDeviceLoaded(id)) {
                 this.props.onDeviceSelected(id);
             } else {
-                // Venago: every board starts in Stage (realtime) mode after it is selected.
+                // Puzzle Code: every board starts in Stage (realtime) mode after it is selected.
                 // It only switches to programming (upload) mode when the user turns on the
                 // "Program Mode" switch, the same as the Arduino Uno / Nano / Mega.
                 if (!this.props.vm.runtime.isRealtimeMode()) {

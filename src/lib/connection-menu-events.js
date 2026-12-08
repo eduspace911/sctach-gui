@@ -1,5 +1,5 @@
 /**
- * Venago: open the menu bar's connection dropdown from anywhere (board selected,
+ * Puzzle Code: open the menu bar's connection dropdown from anywhere (board selected,
  * a category's status button, "Reconnect" in a connection-lost alert), instead of
  * the old connection window.
  */

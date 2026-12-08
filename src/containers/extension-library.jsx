@@ -111,7 +111,7 @@ class ExtensionLibrary extends React.PureComponent {
     }
 
     /**
-     * Venago: like PictoBlox, return to the editor once an extension has finished loading,
+     * Puzzle Code: like PictoBlox, return to the editor once an extension has finished loading,
      * and scroll the block palette to the new extension's blocks.
      * (Clicking an extension that is already added removes it and keeps the library open.)
      * @param {string} categoryId - the new extension's category id.

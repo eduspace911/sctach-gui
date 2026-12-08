@@ -30,14 +30,14 @@ const UART_PREAMBLE = [
     '#include <SoftwareSerial.h>',
     '#endif',
     '#if defined(ARDUINO_ARCH_AVR) || defined(ESP8266)',
-    '#define VENAGO_LISTEN(port) do { if (!(port).isListening()) (port).listen(); } while (0)',
+    '#define PUZZLECODE_LISTEN(port) do { if (!(port).isListening()) (port).listen(); } while (0)',
     '#else',
-    '#define VENAGO_LISTEN(port) do { } while (0)',
+    '#define PUZZLECODE_LISTEN(port) do { } while (0)',
     '#endif',
     '#if defined(ARDUINO_ARCH_RENESAS)',
-    '#define VENAGO_PORT_END(port) do { } while (0)',
+    '#define PUZZLECODE_PORT_END(port) do { } while (0)',
     '#else',
-    '#define VENAGO_PORT_END(port) (port).end()',
+    '#define PUZZLECODE_PORT_END(port) (port).end()',
     '#endif'
 ].join('\n');
 
@@ -63,64 +63,64 @@ const uartDeclaration = (name, beginMacro, rx, tx, espUart, k210Port) => [
     `#define ${beginMacro}(baud) ${name}.begin(baud, ${rx}, ${tx})`,
     '#else',
     `SoftwareSerial ${name}(${rx}, ${tx});`,
-    `#define ${beginMacro}(baud) do { ${name}.begin(baud); VENAGO_LISTEN(${name}); } while (0)`,
+    `#define ${beginMacro}(baud) do { ${name}.begin(baud); PUZZLECODE_LISTEN(${name}); } while (0)`,
     '#endif'
 ].join('\n');
 
 const SOFT_SERIAL_FUNCTIONS = [
-    'int venagoSoftSerialAvailable() {',
-    '  VENAGO_LISTEN(venagoSerial);',
-    '  return venagoSerial.available();',
+    'int puzzleCodeSoftSerialAvailable() {',
+    '  PUZZLECODE_LISTEN(puzzleCodeSerial);',
+    '  return puzzleCodeSerial.available();',
     '}',
     '',
-    'int venagoSoftSerialRead() {',
-    '  VENAGO_LISTEN(venagoSerial);',
-    '  return venagoSerial.read();',
+    'int puzzleCodeSoftSerialRead() {',
+    '  PUZZLECODE_LISTEN(puzzleCodeSerial);',
+    '  return puzzleCodeSerial.read();',
     '}'
 ].join('\n');
 
 const BT_FUNCTIONS = [
-    'bool venagoBtIsOpen = false;',
+    'bool puzzleCodeBtIsOpen = false;',
     '',
-    'void venagoBtOpen(long baud) {',
-    '  VENAGO_BT_BEGIN(baud);',
-    '  venagoBtIsOpen = true;',
+    'void puzzleCodeBtOpen(long baud) {',
+    '  PUZZLECODE_BT_BEGIN(baud);',
+    '  puzzleCodeBtIsOpen = true;',
     '}',
     '',
     '// The "open wireless communication" block must run first.',
-    'bool venagoBtReady() {',
-    '  if (!venagoBtIsOpen) return false;',
-    '  VENAGO_LISTEN(venagoBt);',
+    'bool puzzleCodeBtReady() {',
+    '  if (!puzzleCodeBtIsOpen) return false;',
+    '  PUZZLECODE_LISTEN(puzzleCodeBt);',
     '  return true;',
     '}',
     '',
-    'void venagoBtClose() {',
-    '  if (!venagoBtIsOpen) return;',
-    '  VENAGO_PORT_END(venagoBt);',
-    '  venagoBtIsOpen = false;',
+    'void puzzleCodeBtClose() {',
+    '  if (!puzzleCodeBtIsOpen) return;',
+    '  PUZZLECODE_PORT_END(puzzleCodeBt);',
+    '  puzzleCodeBtIsOpen = false;',
     '}',
     '',
-    'void venagoBtReset() {',
-    '  if (!venagoBtReady()) return;',
-    '  while (venagoBt.available()) venagoBt.read();',
+    'void puzzleCodeBtReset() {',
+    '  if (!puzzleCodeBtReady()) return;',
+    '  while (puzzleCodeBt.available()) puzzleCodeBt.read();',
     '}',
     '',
-    'void venagoBtSend(String message) {',
-    '  if (venagoBtReady()) venagoBt.println(message);',
+    'void puzzleCodeBtSend(String message) {',
+    '  if (puzzleCodeBtReady()) puzzleCodeBt.println(message);',
     '}',
     '',
-    'bool venagoBtAvailable() {',
-    '  return venagoBtReady() && venagoBt.available() > 0;',
+    'bool puzzleCodeBtAvailable() {',
+    '  return puzzleCodeBtReady() && puzzleCodeBt.available() > 0;',
     '}',
     '',
     '// Returns one line (without the line ending), or "" when nothing was received.',
-    'String venagoBtReceive() {',
+    'String puzzleCodeBtReceive() {',
     '  String message = "";',
-    '  if (!venagoBtReady() || !venagoBt.available()) return message;',
+    '  if (!puzzleCodeBtReady() || !puzzleCodeBt.available()) return message;',
     '  unsigned long last = millis();',
     '  while (millis() - last < 50) {',
-    '    while (venagoBt.available()) {',
-    '      char c = venagoBt.read();',
+    '    while (puzzleCodeBt.available()) {',
+    '      char c = puzzleCodeBt.read();',
     "      if (c == '\\n') return message;",
     "      if (c != '\\r') message += c;",
     '      last = millis();',
@@ -160,107 +160,107 @@ const fontTable = () => {
     return [
         '#if defined(__AVR__)',
         '#include <avr/pgmspace.h>',
-        '#define VENAGO_PROGMEM PROGMEM',
-        '#define VENAGO_FONT_BYTE(p) pgm_read_byte(p)',
+        '#define PUZZLECODE_PROGMEM PROGMEM',
+        '#define PUZZLECODE_FONT_BYTE(p) pgm_read_byte(p)',
         '#else',
-        '#define VENAGO_PROGMEM',
-        '#define VENAGO_FONT_BYTE(p) (*(p))',
+        '#define PUZZLECODE_PROGMEM',
+        '#define PUZZLECODE_FONT_BYTE(p) (*(p))',
         '#endif',
-        `const uint8_t venagoMxFont[] VENAGO_PROGMEM = {\n${lines.join('\n')}\n};`
+        `const uint8_t puzzleCodeMxFont[] PUZZLECODE_PROGMEM = {\n${lines.join('\n')}\n};`
     ].join('\n');
 };
 
 const matrixPins = (din, cs, clk) => [
-    `#define VENAGO_MX_DIN ${din}`,
-    `#define VENAGO_MX_CS ${cs}`,
-    `#define VENAGO_MX_CLK ${clk}`
+    `#define PUZZLECODE_MX_DIN ${din}`,
+    `#define PUZZLECODE_MX_CS ${cs}`,
+    `#define PUZZLECODE_MX_CLK ${clk}`
 ].join('\n');
 
 // Columns 0-7 are on the module wired to the board, columns 8-15 on a second chained module.
 const MATRIX_FUNCTIONS = () => [
     fontTable(),
-    'uint16_t venagoMxRows[8] = {0, 0, 0, 0, 0, 0, 0, 0};',
-    'bool venagoMxReady = false;',
+    'uint16_t puzzleCodeMxRows[8] = {0, 0, 0, 0, 0, 0, 0, 0};',
+    'bool puzzleCodeMxReady = false;',
     '',
-    'void venagoMxSend(uint8_t reg, uint8_t secondModule, uint8_t firstModule) {',
-    '  digitalWrite(VENAGO_MX_CS, LOW);',
-    '  shiftOut(VENAGO_MX_DIN, VENAGO_MX_CLK, MSBFIRST, reg);',
-    '  shiftOut(VENAGO_MX_DIN, VENAGO_MX_CLK, MSBFIRST, secondModule);',
-    '  shiftOut(VENAGO_MX_DIN, VENAGO_MX_CLK, MSBFIRST, reg);',
-    '  shiftOut(VENAGO_MX_DIN, VENAGO_MX_CLK, MSBFIRST, firstModule);',
-    '  digitalWrite(VENAGO_MX_CS, HIGH);',
+    'void puzzleCodeMxSend(uint8_t reg, uint8_t secondModule, uint8_t firstModule) {',
+    '  digitalWrite(PUZZLECODE_MX_CS, LOW);',
+    '  shiftOut(PUZZLECODE_MX_DIN, PUZZLECODE_MX_CLK, MSBFIRST, reg);',
+    '  shiftOut(PUZZLECODE_MX_DIN, PUZZLECODE_MX_CLK, MSBFIRST, secondModule);',
+    '  shiftOut(PUZZLECODE_MX_DIN, PUZZLECODE_MX_CLK, MSBFIRST, reg);',
+    '  shiftOut(PUZZLECODE_MX_DIN, PUZZLECODE_MX_CLK, MSBFIRST, firstModule);',
+    '  digitalWrite(PUZZLECODE_MX_CS, HIGH);',
     '}',
     '',
-    'void venagoMxRefresh() {',
+    'void puzzleCodeMxRefresh() {',
     '  for (uint8_t r = 0; r < 8; r++) {',
-    '    venagoMxSend(r + 1, venagoMxRows[r] & 0xFF, venagoMxRows[r] >> 8);',
+    '    puzzleCodeMxSend(r + 1, puzzleCodeMxRows[r] & 0xFF, puzzleCodeMxRows[r] >> 8);',
     '  }',
     '}',
     '',
-    'void venagoMxBegin() {',
-    '  if (venagoMxReady) return;',
-    '  venagoMxReady = true;',
-    '  pinMode(VENAGO_MX_DIN, OUTPUT);',
-    '  pinMode(VENAGO_MX_CS, OUTPUT);',
-    '  pinMode(VENAGO_MX_CLK, OUTPUT);',
-    '  digitalWrite(VENAGO_MX_CS, HIGH);',
-    '  venagoMxSend(0x0F, 0, 0);  // display test off',
-    '  venagoMxSend(0x09, 0, 0);  // no BCD decode',
-    '  venagoMxSend(0x0B, 7, 7);  // scan all 8 rows',
-    '  venagoMxSend(0x0A, 4, 4);  // brightness',
-    '  venagoMxSend(0x0C, 1, 1);  // normal operation',
-    '  venagoMxRefresh();',
+    'void puzzleCodeMxBegin() {',
+    '  if (puzzleCodeMxReady) return;',
+    '  puzzleCodeMxReady = true;',
+    '  pinMode(PUZZLECODE_MX_DIN, OUTPUT);',
+    '  pinMode(PUZZLECODE_MX_CS, OUTPUT);',
+    '  pinMode(PUZZLECODE_MX_CLK, OUTPUT);',
+    '  digitalWrite(PUZZLECODE_MX_CS, HIGH);',
+    '  puzzleCodeMxSend(0x0F, 0, 0);  // display test off',
+    '  puzzleCodeMxSend(0x09, 0, 0);  // no BCD decode',
+    '  puzzleCodeMxSend(0x0B, 7, 7);  // scan all 8 rows',
+    '  puzzleCodeMxSend(0x0A, 4, 4);  // brightness',
+    '  puzzleCodeMxSend(0x0C, 1, 1);  // normal operation',
+    '  puzzleCodeMxRefresh();',
     '}',
     '',
-    'void venagoMxClear() {',
-    '  venagoMxBegin();',
-    '  for (uint8_t r = 0; r < 8; r++) venagoMxRows[r] = 0;',
-    '  venagoMxRefresh();',
+    'void puzzleCodeMxClear() {',
+    '  puzzleCodeMxBegin();',
+    '  for (uint8_t r = 0; r < 8; r++) puzzleCodeMxRows[r] = 0;',
+    '  puzzleCodeMxRefresh();',
     '}',
     '',
-    'void venagoMxBrightness(int value) {',
-    '  venagoMxBegin();',
+    'void puzzleCodeMxBrightness(int value) {',
+    '  puzzleCodeMxBegin();',
     '  value = constrain(value, 0, 15);',
-    '  venagoMxSend(0x0A, value, value);',
+    '  puzzleCodeMxSend(0x0A, value, value);',
     '}',
     '',
-    'void venagoMxPixel(int x, int y, bool on) {',
-    '  venagoMxBegin();',
+    'void puzzleCodeMxPixel(int x, int y, bool on) {',
+    '  puzzleCodeMxBegin();',
     '  if (x < 0 || x > 15 || y < 0 || y > 7) return;',
-    '  if (on) venagoMxRows[y] |= (0x8000 >> x);',
-    '  else venagoMxRows[y] &= ~(0x8000 >> x);',
-    '  venagoMxRefresh();',
+    '  if (on) puzzleCodeMxRows[y] |= (0x8000 >> x);',
+    '  else puzzleCodeMxRows[y] &= ~(0x8000 >> x);',
+    '  puzzleCodeMxRefresh();',
     '}',
     '',
     '// image: 96 characters of 0/1, 8 rows x 12 columns',
-    'void venagoMxImage(const char *image) {',
-    '  venagoMxBegin();',
+    'void puzzleCodeMxImage(const char *image) {',
+    '  puzzleCodeMxBegin();',
     '  if (strlen(image) < 96) return;',
     '  for (uint8_t r = 0; r < 8; r++) {',
-    '    venagoMxRows[r] = 0;',
+    '    puzzleCodeMxRows[r] = 0;',
     '    for (uint8_t c = 0; c < 12; c++) {',
-    "      if (image[r * 12 + c] == '1') venagoMxRows[r] |= (0x8000 >> c);",
+    "      if (image[r * 12 + c] == '1') puzzleCodeMxRows[r] |= (0x8000 >> c);",
     '    }',
     '  }',
-    '  venagoMxRefresh();',
+    '  puzzleCodeMxRefresh();',
     '}',
     '',
-    'void venagoMxScroll(String text) {',
-    '  venagoMxBegin();',
+    'void puzzleCodeMxScroll(String text) {',
+    '  puzzleCodeMxBegin();',
     '  long total = (long)text.length() * 6;',
     '  for (long shift = -16; shift <= total; shift++) {',
-    '    for (uint8_t r = 0; r < 8; r++) venagoMxRows[r] = 0;',
+    '    for (uint8_t r = 0; r < 8; r++) puzzleCodeMxRows[r] = 0;',
     '    for (uint8_t c = 0; c < 16; c++) {',
     '      long tc = shift + c;',
     '      if (tc < 0 || tc >= total || tc % 6 == 5) continue;',
     '      char ch = text.charAt(tc / 6);',
     "      if (ch < 32 || ch > 126) ch = '?';",
-    '      uint8_t bits = VENAGO_FONT_BYTE(&venagoMxFont[(ch - 32) * 5 + (tc % 6)]);',
+    '      uint8_t bits = PUZZLECODE_FONT_BYTE(&puzzleCodeMxFont[(ch - 32) * 5 + (tc % 6)]);',
     '      for (uint8_t r = 0; r < 8; r++) {',
-    '        if (bits & (1 << r)) venagoMxRows[r] |= (0x8000 >> c);',
+    '        if (bits & (1 << r)) puzzleCodeMxRows[r] |= (0x8000 >> c);',
     '      }',
     '    }',
-    '    venagoMxRefresh();',
+    '    puzzleCodeMxRefresh();',
     '    delay(70);',
     '  }',
     '}'
@@ -271,10 +271,10 @@ const IMAGE_PATTERN = /^[01]{96}$/;
 // The bundled Servo library (1.1.8) has no Uno R4 (Renesas) support, so the pin category's
 // servo block did not compile there. On Renesas, drive the servo with the core's hardware
 // PwmOut (50 Hz); everywhere else keep the normal Servo library. Same API for both.
-const SERVO_INCLUDE = [
+export const SERVO_INCLUDE = [
     '#if defined(ARDUINO_ARCH_RENESAS)',
     '#include "pwm.h"',
-    'class VenagoServo {',
+    'class PuzzleCodeServo {',
     ' public:',
     '  void attach(int pin, int minUs, int maxUs) {',
     '    if (pwm_ == nullptr) {',
@@ -289,19 +289,61 @@ const SERVO_INCLUDE = [
     '    angle = constrain(angle, 0, 180);',
     '    pwm_->pulseWidth_us(map(angle, 0, 180, minUs_, maxUs_));',
     '  }',
+    '  void writeMicroseconds(int us) {',
+    '    if (pwm_ == nullptr) return;',
+    '    pwm_->pulseWidth_us(constrain(us, minUs_, maxUs_));',
+    '  }',
     ' private:',
     '  PwmOut *pwm_ = nullptr;',
     '  int minUs_ = 544;',
     '  int maxUs_ = 2400;',
     '};',
-    '#define Servo VenagoServo',
+    '#define Servo PuzzleCodeServo',
     '#else',
     '#include <Servo.h>',
     '#endif'
 ].join('\n');
 
+/**
+ * Add the MAX7219 matrix code (puzzleCodeMx* functions) to the program.
+ * @param {object} Arduino generator
+ * @param {string} din DIN pin
+ * @param {string} cs CS pin
+ * @param {string} clk CLK pin
+ * @param {boolean} force use these pins even if pins were already chosen
+ */
+export const useMatrixPins = (Arduino, din, cs, clk, force) => {
+    if (force || !Arduino.definitions_.puzzlecode_matrix_pins) {
+        Arduino.definitions_.puzzlecode_matrix_pins = matrixPins(din, cs, clk);
+    }
+    Arduino.definitions_.puzzlecode_matrix = MATRIX_FUNCTIONS();
+};
+
 const registerArduino = Arduino => {
     const atomic = Arduino.ORDER_ATOMIC;
+
+    /* ---- Control: count [i] from (1) to (4) in steps of (1) ---- */
+    Arduino.control_count = block => {
+        const name = Arduino.variableDB_.getName(block.getFieldValue('VARIABLE'), 'VARIABLE');
+        const from = Arduino.valueToCode(block, 'FROM', Arduino.ORDER_ASSIGNMENT) || '1';
+        const to = Arduino.valueToCode(block, 'TO', Arduino.ORDER_RELATIONAL) || '4';
+        const step = Arduino.valueToCode(block, 'STEP', Arduino.ORDER_ASSIGNMENT) || '1';
+        let branch = Arduino.statementToCode(block, 'SUBSTACK');
+        branch = Arduino.addLoopTrap(branch, block.id);
+        // Counts up (step > 0) or down (step < 0), including the "to" number, like PictoBlox.
+        return `for (${name} = ${from}; ((${step}) >= 0) ? (${name} <= ${to}) : (${name} >= ${to}); ` +
+            `${name} += ((${step}) == 0 ? 1 : (${step}))) {\n${branch}}\n`;
+    };
+
+    /* ---- Control: stop [all / this script / other scripts] (Upload mode, like PictoBlox) ---- */
+    Arduino.control_stop = block => {
+        const option = block.getFieldValue('STOP_OPTION');
+        if (option === 'other scripts in sprite' || option === 'other scripts in stage') {
+            return '// stop other scripts: a board program runs one script, nothing else to stop\n';
+        }
+        // "all" and "this script": the program stops here (the board keeps running, doing nothing).
+        return 'while (true) {\n  delay(10);\n}\n';
+    };
 
     /* ---- Servo (pin category): portable include ---- */
     const originalServo = Arduino.arduino_pin_setServoOutput;
@@ -325,44 +367,39 @@ const registerArduino = Arduino => {
 
     /* ---- Second serial port ---- */
     const useSoftSerial = (block, force) => {
-        Arduino.includes_.venago_uart = UART_PREAMBLE;
-        if (force || !Arduino.definitions_.venago_soft_serial_port) {
-            Arduino.definitions_.venago_soft_serial_port = uartDeclaration('venagoSerial', 'VENAGO_SERIAL_BEGIN',
+        Arduino.includes_.puzzlecode_uart = UART_PREAMBLE;
+        if (force || !Arduino.definitions_.puzzlecode_soft_serial_port) {
+            Arduino.definitions_.puzzlecode_soft_serial_port = uartDeclaration('puzzleCodeSerial', 'PUZZLECODE_SERIAL_BEGIN',
                 field(block, 'RX', '10'), field(block, 'TX', '11'), 1, 'Serial2');
         }
-        Arduino.definitions_.venago_soft_serial = SOFT_SERIAL_FUNCTIONS;
+        Arduino.definitions_.puzzlecode_soft_serial = SOFT_SERIAL_FUNCTIONS;
     };
 
     Arduino.arduino_serial_softSerialBegin = block => {
         useSoftSerial(block, true);
-        return `VENAGO_SERIAL_BEGIN(${field(block, 'VALUE', '9600')});\n`;
+        return `PUZZLECODE_SERIAL_BEGIN(${field(block, 'VALUE', '9600')});\n`;
     };
 
     Arduino.arduino_serial_softSerialPrint = block => {
         useSoftSerial(block, false);
         const text = value(block, 'VALUE', '""');
         const fn = field(block, 'EOL', 'warp') === 'warp' ? 'println' : 'print';
-        return `venagoSerial.${fn}(${text});\n`;
+        return `puzzleCodeSerial.${fn}(${text});\n`;
     };
 
     Arduino.arduino_serial_softSerialAvailable = block => {
         useSoftSerial(block, false);
-        return ['venagoSoftSerialAvailable()', atomic];
+        return ['puzzleCodeSoftSerialAvailable()', atomic];
     };
 
     Arduino.arduino_serial_softSerialReadAByte = block => {
         useSoftSerial(block, false);
-        return ['venagoSoftSerialRead()', atomic];
+        return ['puzzleCodeSoftSerialRead()', atomic];
     };
 
     /* ---- LED matrix display ---- */
-    const useMatrix = (block, force) => {
-        if (force || !Arduino.definitions_.venago_matrix_pins) {
-            Arduino.definitions_.venago_matrix_pins = matrixPins(
-                field(block, 'DIN', '12'), field(block, 'CS', '10'), field(block, 'CLK', '11'));
-        }
-        Arduino.definitions_.venago_matrix = MATRIX_FUNCTIONS();
-    };
+    const useMatrix = (block, force) => useMatrixPins(Arduino,
+        field(block, 'DIN', '12'), field(block, 'CS', '10'), field(block, 'CLK', '11'), force);
     const imageArg = code => {
         const text = String(code).replace(/^"|"$/g, '');
         if (IMAGE_PATTERN.test(text)) return `"${text}"`;
@@ -371,85 +408,85 @@ const registerArduino = Arduino => {
 
     Arduino.arduino_display_ledMatrixSetup = block => {
         useMatrix(block, true);
-        return 'venagoMxBegin();\n';
+        return 'puzzleCodeMxBegin();\n';
     };
 
     Arduino.arduino_display_ledMatrixShowImage = block => {
         useMatrix(block, false);
-        return `venagoMxImage(${imageArg(value(block, 'VALUE', '0'))});\n`;
+        return `puzzleCodeMxImage(${imageArg(value(block, 'VALUE', '0'))});\n`;
     };
 
     Arduino.arduino_display_ledMatrixShowImageFor = block => {
         useMatrix(block, false);
         const time = value(block, 'TIME', '1');
-        return `venagoMxImage(${imageArg(value(block, 'VALUE', '0'))});\n` +
-            `delay((${time}) * 1000);\nvenagoMxClear();\n`;
+        return `puzzleCodeMxImage(${imageArg(value(block, 'VALUE', '0'))});\n` +
+            `delay((${time}) * 1000);\npuzzleCodeMxClear();\n`;
     };
 
     Arduino.arduino_display_ledMatrixScrollText = block => {
         useMatrix(block, false);
-        return `venagoMxScroll(String(${value(block, 'TEXT', '""')}));\n`;
+        return `puzzleCodeMxScroll(String(${value(block, 'TEXT', '""')}));\n`;
     };
 
     Arduino.arduino_display_ledMatrixClear = block => {
         useMatrix(block, false);
-        return 'venagoMxClear();\n';
+        return 'puzzleCodeMxClear();\n';
     };
 
     Arduino.arduino_display_ledMatrixLightPixel = block => {
         useMatrix(block, false);
         const on = field(block, 'STATE', '1') === '0' ? 'false' : 'true';
-        return `venagoMxPixel(${value(block, 'X', '0')}, ${value(block, 'Y', '0')}, ${on});\n`;
+        return `puzzleCodeMxPixel(${value(block, 'X', '0')}, ${value(block, 'Y', '0')}, ${on});\n`;
     };
 
     Arduino.arduino_display_ledMatrixBrightness = block => {
         useMatrix(block, false);
-        return `venagoMxBrightness(${value(block, 'VALUE', '4')});\n`;
+        return `puzzleCodeMxBrightness(${value(block, 'VALUE', '4')});\n`;
     };
 
     /* ---- Wireless (Bluetooth module) ---- */
     const useBluetooth = (block, force) => {
-        Arduino.includes_.venago_uart = UART_PREAMBLE;
-        if (force || !Arduino.definitions_.venago_bt_port) {
-            Arduino.definitions_.venago_bt_port = uartDeclaration('venagoBt', 'VENAGO_BT_BEGIN',
+        Arduino.includes_.puzzlecode_uart = UART_PREAMBLE;
+        if (force || !Arduino.definitions_.puzzlecode_bt_port) {
+            Arduino.definitions_.puzzlecode_bt_port = uartDeclaration('puzzleCodeBt', 'PUZZLECODE_BT_BEGIN',
                 field(block, 'RX', '2'), field(block, 'TX', '3'), 2, 'Serial3');
         }
-        Arduino.definitions_.venago_bt = BT_FUNCTIONS;
+        Arduino.definitions_.puzzlecode_bt = BT_FUNCTIONS;
     };
 
     Arduino.arduino_wireless_openWireless = block => {
         useBluetooth(block, true);
-        return `venagoBtOpen(${field(block, 'BAUD', '9600')});\n`;
+        return `puzzleCodeBtOpen(${field(block, 'BAUD', '9600')});\n`;
     };
 
     Arduino.arduino_wireless_closeWireless = block => {
         useBluetooth(block, false);
-        return 'venagoBtClose();\n';
+        return 'puzzleCodeBtClose();\n';
     };
 
     Arduino.arduino_wireless_resetWireless = block => {
         useBluetooth(block, false);
-        return 'venagoBtReset();\n';
+        return 'puzzleCodeBtReset();\n';
     };
 
     Arduino.arduino_wireless_sendWirelessMessage = block => {
         useBluetooth(block, false);
-        return `venagoBtSend(String(${value(block, 'TEXT', '""')}));\n`;
+        return `puzzleCodeBtSend(String(${value(block, 'TEXT', '""')}));\n`;
     };
 
     Arduino.arduino_wireless_wirelessMessageAvailable = block => {
         useBluetooth(block, false);
-        return ['venagoBtAvailable()', atomic];
+        return ['puzzleCodeBtAvailable()', atomic];
     };
 
     Arduino.arduino_wireless_receiveWirelessMessage = block => {
         useBluetooth(block, false);
-        return ['venagoBtReceive()', atomic];
+        return ['puzzleCodeBtReceive()', atomic];
     };
 
     /* ---- Console ---- */
     Arduino.arduino_console_consolePrint = block => {
-        Arduino.setups_.venago_console = 'Serial.begin(9600);';
+        Arduino.setups_.puzzlecode_console = 'Serial.begin(9600);';
         return `Serial.println(${value(block, 'TEXT', '""')});\n`;
     };
 };
@@ -457,12 +494,12 @@ const registerArduino = Arduino => {
 /* ------------------------------------------------------- micro:bit (Python) */
 
 const PY_DATA_FUNCTIONS = [
-    'def venago_map(value, from_low, from_high, to_low, to_high):',
+    'def puzzlecode_map(value, from_low, from_high, to_low, to_high):',
     '    if from_high == from_low:',
     '        return to_low',
     '    return int((value - from_low) * (to_high - to_low) / (from_high - from_low) + to_low)',
     '',
-    'def venago_to_number(value, decimal):',
+    'def puzzlecode_to_number(value, decimal):',
     '    try:',
     '        number = float(value)',
     '    except (ValueError, TypeError):',
@@ -473,13 +510,34 @@ const PY_DATA_FUNCTIONS = [
 
 const registerPython = Python => {
     const atomic = Python.ORDER_ATOMIC;
+
+    // Control: count [i] from (1) to (4) in steps of (1).
+    Python.control_count = block => {
+        const name = Python.variableDB_.getName(block.getFieldValue('VARIABLE'), 'VARIABLE');
+        const from = Python.valueToCode(block, 'FROM', Python.ORDER_NONE || 99) || '1';
+        const to = Python.valueToCode(block, 'TO', Python.ORDER_NONE || 99) || '4';
+        const step = Python.valueToCode(block, 'STEP', Python.ORDER_NONE || 99) || '1';
+        const branch = Python.statementToCode(block, 'SUBSTACK') || `${Python.INDENT}pass\n`;
+        return `${name} = ${from}\nwhile (${name} <= ${to}) if (${step}) >= 0 else (${name} >= ${to}):\n` +
+            `${branch}${Python.INDENT}${name} += (${step}) or 1\n`;
+    };
+
+    // Control: stop [all / this script / other scripts].
+    Python.control_stop = block => {
+        const option = block.getFieldValue('STOP_OPTION');
+        if (option === 'other scripts in sprite' || option === 'other scripts in stage') {
+            return '# stop other scripts: the board runs one script, nothing else to stop\n';
+        }
+        Python.imports_.microbit = 'from microbit import *';
+        return 'while True:\n    sleep(10)\n';
+    };
     const none = typeof Python.ORDER_NONE === 'number' ? Python.ORDER_NONE : 99;
     const value = (block, name, fallback) => Python.valueToCode(block, name, none) || fallback;
     const useMicrobit = () => {
         Python.imports_.microbit = 'from microbit import *';
     };
     const useData = () => {
-        Python.libraries_.venago_data = PY_DATA_FUNCTIONS;
+        Python.libraries_.puzzlecode_data = PY_DATA_FUNCTIONS;
     };
 
     /* ---- Fix: "calibrate compass" is a statement block, but its original generator
@@ -525,7 +583,7 @@ const registerPython = Python => {
     Python.microbit_data_dataMap = block => {
         useData();
         const args = ['DATA', 'ARG0', 'ARG1', 'ARG2', 'ARG3'].map(name => value(block, name, '0'));
-        return [`venago_map(${args.join(', ')})`, atomic];
+        return [`puzzlecode_map(${args.join(', ')})`, atomic];
     };
 
     Python.microbit_data_dataConstrain = block => {
@@ -540,12 +598,12 @@ const registerPython = Python => {
         switch (block.getFieldValue('TYPE')) {
         case 'DECIMAL':
             useData();
-            return [`venago_to_number(${data}, True)`, atomic];
+            return [`puzzlecode_to_number(${data}, True)`, atomic];
         case 'STRING':
             return [`str(${data})`, atomic];
         default:
             useData();
-            return [`venago_to_number(${data}, False)`, atomic];
+            return [`puzzlecode_to_number(${data}, False)`, atomic];
         }
     };
 
@@ -561,8 +619,32 @@ const registerPython = Python => {
  * @param {object} ScratchBlocks - the openblock-blocks instance used by the workspace.
  * @return {object} the same ScratchBlocks instance.
  */
+/**
+ * "set digital pin X out HIGH" must make the pin an output first; without pinMode the pin only
+ * switches its weak pull-up and an LED barely glows. Add pinMode(X, OUTPUT) to setup() (like
+ * PictoBlox) for every board's digital-output block. A "set pin mode" block still overrides it.
+ * @param {object} Arduino - the Arduino generator.
+ */
+const addOutputPinModes = Arduino => {
+    Object.keys(Arduino).filter(name => /_pin_setDigitalOutput$/.test(name))
+        .forEach(name => {
+            const original = Arduino[name];
+            if (typeof original !== 'function' || original.puzzleCodePinMode) return;
+            const wrapped = function (block) {
+                const pin = block.getFieldValue('PIN');
+                if (pin !== null && /^\w+$/.test(String(pin)) && Arduino.setups_) {
+                    Arduino.setups_[`puzzlecode_output_${pin}`] = `pinMode(${pin}, OUTPUT);`;
+                }
+                return original.call(this, block);
+            };
+            wrapped.puzzleCodePinMode = true;
+            Arduino[name] = wrapped;
+        });
+};
+
 const registerBoardExtraGenerators = ScratchBlocks => {
     if (!ScratchBlocks) return ScratchBlocks;
+    if (ScratchBlocks.Arduino) addOutputPinModes(ScratchBlocks.Arduino);
     if (ScratchBlocks.Arduino && !ScratchBlocks.Arduino.arduino_console_consolePrint) {
         registerArduino(ScratchBlocks.Arduino);
     }
